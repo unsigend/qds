@@ -19,30 +19,36 @@
 ### Style
 - Target: compact and minimal, like cppreference and Linux kernel docs.
 - No marketing prose, emoji, or decorative content. Keep sentences short and technical.
-- One `.rst` file per module (e.g. `docs/api/vec.rst`).
-- Each function entry follows this order, omitting sections that don't apply:
-  1. Signature (`.. c:function::`)
+- Man-page style: brief, not comprehensive. Every function and macro states its **Complexity** (Big O).
+- One `.rst` file per module (e.g. `docs/api/vector.rst`).
+- Group entries under short sections (e.g. Types, Accessors, Lifetime, Capacity, Modifiers).
+  No per-function headings; the directive itself is the entry.
+- Each entry follows this order, omitting sections that don't apply:
+  1. Signature (`.. c:function::` / `.. c:macro::` / `.. c:struct::`)
   2. One-line description
   3. Parameters (only if not obvious)
-  4. Return value / errors
-  5. **Complexity**
+  4. `**Returns:**` value / errors (bold paragraph, not a `:return:` field)
+  5. `**Complexity:**` (required for every function and macro)
   6. Notes: ownership, invalidation, preconditions
-  7. Short example (only for non-trivial APIs)
+- One short example per module at most, at the end of the page.
 
 Template:
 
 ```rst
-qds_vec_push
-------------
+Modifiers
+---------
 
-.. c:function:: int qds_vec_push(qds_vec *v, const void *elem)
+.. c:function:: int qds_vec_push(struct qds_vec *vec, const void *data)
 
-   Append a copy of ``elem`` to the end of ``v``.
+   Append a copy of ``data``.
 
-   :return: 0, or ``-ENOMEM`` (``v`` unchanged).
+   **Returns:** 0, or ``-ENOMEM``.
 
-   **Complexity:** amortized O(1). Invalidates element pointers.
+   **Complexity:** amortized O(1).
 ```
+
+- The landing page (`docs/index.rst`) mirrors `README.md`: description, features, modules,
+  build, usage, Make targets, license. Keep both in sync.
 
 ### Sync
 - When a public header changes, update the matching `docs/api/*.rst` page.

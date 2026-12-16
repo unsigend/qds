@@ -1,0 +1,110 @@
+qds
+===
+
+A minimal, modern data structure library in C.
+
+qds is a collection of data structures in plain C17, built around a small,
+consistent API.
+
+Version 0.1.0 · `Source on GitHub <https://github.com/unsigend/qds>`_
+
+.. toctree::
+   :hidden:
+   :caption: API
+
+   api/common
+   api/vector
+
+Features
+--------
+
+- Minimal: plain C17, no dependencies beyond libc.
+- Efficient: cache-friendly layouts and low overhead.
+- Consistent API: one naming scheme, ``init`` / ``free`` lifetime, negative
+  errno error codes.
+- Safe failure: a failed call leaves the structure unchanged.
+- Pluggable allocator.
+- Static and shared library builds.
+
+Modules
+-------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 30 50
+
+   * - Module
+     - Header
+     - Description
+   * - :doc:`common <api/common>`
+     - ``<qds/common.h>``
+     - Allocator interface
+   * - :doc:`vector <api/vector>`
+     - ``<qds/vector.h>``
+     - Dynamic array
+
+Build
+-----
+
+Requires a C17 compiler (Clang or GCC) and GNU Make. Python 3 is needed only
+for the docs.
+
+.. code-block:: sh
+
+   make all            # static and shared library
+   make DEBUG=1 all    # -O0 -g3 with ASan and UBSan
+
+Output goes to ``build/<os>/lib``: ``libqds.a`` and ``libqds.so`` (Linux) or
+``libqds.dylib`` (macOS).
+
+Make targets
+------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Target
+     - Description
+   * - ``make all``
+     - Build static and shared libraries
+   * - ``make static``
+     - Build ``libqds.a``
+   * - ``make shared``
+     - Build ``libqds.so`` / ``libqds.dylib``
+   * - ``make DEBUG=1 <target>``
+     - Build with ``-O0 -g3`` and sanitizers (``SAN=address,undefined``)
+   * - ``make DEBUG=1 SAN=thread``
+     - Build with ThreadSanitizer
+   * - ``make doc``
+     - Build docs and serve them at ``localhost:8000`` with live reload
+   * - ``make doc-html``
+     - Build docs into ``build/docs``
+   * - ``make docker``
+     - Build the image and open a shell with the repo mounted
+   * - ``make clang``
+     - Generate ``compile_commands.json``
+   * - ``make line``
+     - Count source and header lines
+   * - ``make clean``
+     - Remove ``build/``
+   * - ``make version``
+     - Print the library version
+
+Conventions
+-----------
+
+- Failing functions return ``0`` or a negative errno: ``-ENOMEM``,
+  ``-EINVAL``, ``-ENOENT``, ``-ERANGE``.
+- The caller owns the container struct; ``init`` and ``free`` manage its
+  memory.
+- Unchecked accessors have preconditions. Violating them is undefined behavior.
+- Containers are not thread-safe unless documented otherwise.
+
+License
+-------
+
+Copyright © 2026 - 2027 Yixiang Qiu.
+
+Released under the `GNU General Public License v3.0 or later
+<https://github.com/unsigend/qds/blob/main/LICENSE>`_.
