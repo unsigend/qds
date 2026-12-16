@@ -65,5 +65,21 @@ Modifiers
   The user writes them to learn. If one needs a change, describe it and let the user do it.
 - Agents may write tests (`test/unit/*.c`), docs, scripts, Makefiles, and CI.
 
+## Workflow (per module)
+1. User: header. Agent: header review (over-engineering, UB, conventions).
+2. Agent: docs from the header; ask about unclear behavior. The docs are the spec.
+3. Agent: comprehensive tests from the spec (test-driven).
+4. User: implementation, run with `make DEBUG=1 test-<module>`.
+5. Test failure: judge against the docs. The docs decide which side is wrong; if the
+   docs are silent, it is a spec gap: ask, update the docs, then fix the test or the code.
+6. Agent: review after tests pass (complexity, failure guarantee, UB, readability).
+   Per module; per function only when the user is stuck.
+
+### Teaching rules (important)
+- Give hints, never fixes: point to the line and the problem, not the corrected code.
+- If the user shows a knowledge gap (e.g. RB tree rotations, skip list levels), say so,
+  tell the user to pause, and point to specific resources (paper, chapter, reference code
+  from `plan/plan.md`) before continuing.
+
 ## General
 - Keep responses to the user concise and brief.
