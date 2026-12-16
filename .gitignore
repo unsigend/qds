@@ -1,2 +1,4 @@
 build/
 plan/
+compile_commands.json
+.cache/

@@ -49,9 +49,10 @@ qds_vec_push
 - CI must fail if a public `qds_*` symbol in `include/` has no doc entry.
 
 ## Design
+- Read `plan/status.md` first: current progress and next steps.
 - Follow `plan/plan.md` for scope, order, and references.
-- Follow `plan/conventions.md` for naming, errors, allocator, type ops, and headers.
-- All containers are generic and non-intrusive (they own copies of elements; behavior comes from type ops).
+- Follow `plan/conventions.md` for naming, errors, allocator, element callbacks, and headers.
+- All containers are generic and non-intrusive (they own copies of elements; each container defines only the callbacks it needs).
 
 ## General
 - Keep responses to the user concise and brief.
