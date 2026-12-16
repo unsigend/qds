@@ -6,7 +6,7 @@ A minimal, modern data structure library in C.
 qds is a collection of data structures in plain C17, built around a small,
 consistent API.
 
-Version 0.1.0 · `Source on GitHub <https://github.com/unsigend/qds>`_
+Version |release| · `Source on GitHub <https://github.com/unsigend/qds>`_
 
 .. toctree::
    :hidden:
@@ -80,6 +80,8 @@ Make targets
      - Build docs and serve them at ``localhost:8000`` with live reload
    * - ``make doc-html``
      - Build docs into ``build/docs``
+   * - ``make doc-check``
+     - Check every public ``qds_*`` symbol is documented
    * - ``make docker``
      - Build the image and open a shell with the repo mounted
    * - ``make clang``

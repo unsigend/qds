@@ -79,7 +79,7 @@ table.docutils th {
 }
 
 /* Sidebar. */
-.sidebar-logo { max-width: 72%; }
+.sidebar-logo { max-width: 84%; }
 .sidebar-tree .caption {
     font-family: var(--font-stack--monospace);
     letter-spacing: 0.04em;

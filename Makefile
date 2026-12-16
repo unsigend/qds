@@ -41,7 +41,7 @@ $(OBJDIR)/%.c.o: %.c
 	@$(CC) $(CFLAGS) -MMD -MP -MF $(DEPDIR)/$*.c.d -MT $@ -c $< -o $@
 	@echo "  CC    $<"
 
-.PHONY: all static shared line clang docker docker-image clean version help
+.PHONY: all static shared line clang doc doc-html doc-check docker docker-image clean version help
 .DEFAULT_GOAL := help
 
 all: static shared
@@ -78,6 +78,27 @@ docker: docker-image
 		--cap-add=SYS_PTRACE --security-opt seccomp=unconfined \
 		-v "$(CURDIR)":/qds -w /qds $(DOCKER_IMAGE)
 
+DOCDIR  := docs
+DOCOUT  := build/docs
+DOCVENV := .venv
+DOCPORT ?= 8000
+
+$(DOCVENV)/.stamp: $(DOCDIR)/requirements.txt
+	@$(PYTHON) -m venv $(DOCVENV)
+	@$(DOCVENV)/bin/pip install -q --disable-pip-version-check -r $<
+	@touch $@
+
+doc-html: $(DOCVENV)/.stamp
+	@$(DOCVENV)/bin/sphinx-build -q -W -b html $(DOCDIR) $(DOCOUT)
+	@echo "  DOC   $(DOCOUT)/index.html"
+
+doc-check:
+	@$(PYTHON) $(SCRIPTDIR)/doccheck.py
+
+doc: $(DOCVENV)/.stamp
+	@$(DOCVENV)/bin/sphinx-autobuild -q -W -b html --port $(DOCPORT) \
+		--open-browser --watch $(INCDIR) $(DOCDIR) $(DOCOUT)
+
 clean:
 	@rm -rf build
 
@@ -95,6 +116,9 @@ help:
 	@echo "    make DEBUG=1 <target>    - build with -O0 -g3 and sanitizers ($(SAN))"
 	@echo "    make DEBUG=1 SAN=thread  - build with ThreadSanitizer"
 	@echo "    make docker              - build image and open a shell with the repo mounted"
+	@echo "    make doc                 - build docs and serve them at localhost:$(DOCPORT)"
+	@echo "    make doc-html            - build docs into $(DOCOUT)"
+	@echo "    make doc-check           - check every public qds_* symbol is documented"
 	@echo ""
 	@echo "    make clean               - clean the build directory"
 	@echo "    make help                - show this help message"

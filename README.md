@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="qds" width="360">
+  <img src="assets/logo.png" alt="qds" width="440">
 </p>
 
 <p align="center">
@@ -7,11 +7,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/unsigend/qds/releases"><img src="https://img.shields.io/badge/version-0.1.0-2563eb" alt="version"></a>
-  <a href="https://en.cppreference.com/w/c/17"><img src="https://img.shields.io/badge/C-17-2563eb" alt="C17"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-2563eb" alt="license"></a>
-  <a href="https://unsigend.github.io/qds/"><img src="https://img.shields.io/badge/docs-online-2563eb" alt="docs"></a>
-  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-2563eb" alt="platform">
+  <a href="https://github.com/unsigend/qds/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/unsigend/qds/ci.yml?branch=main&label=CI" alt="CI"></a>
+  <a href="https://unsigend.github.io/qds/"><img src="https://img.shields.io/github/actions/workflow/status/unsigend/qds/docs.yml?branch=main&label=docs" alt="docs"></a>
+  <img src="https://img.shields.io/badge/version-0.1.0-blue" alt="version">
+  <img src="https://img.shields.io/badge/C-17-A8B9CC?logo=c&logoColor=white" alt="C17">
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-lightgrey" alt="platform">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/unsigend/qds?color=green" alt="license"></a>
 </p>
 
 <p align="center">
@@ -62,6 +63,7 @@ Output goes to `build/<os>/lib`: `libqds.a` and `libqds.so` (Linux) or `libqds.d
 | `make DEBUG=1 SAN=thread` | Build with ThreadSanitizer |
 | `make doc` | Build docs and serve them at `localhost:8000` with live reload |
 | `make doc-html` | Build docs into `build/docs` |
+| `make doc-check` | Check every public `qds_*` symbol is documented |
 | `make docker` | Build the image and open a shell with the repo mounted |
 | `make clang` | Generate `compile_commands.json` |
 | `make line` | Count source and header lines |

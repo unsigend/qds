@@ -3,7 +3,17 @@
 project = "qds"
 author = "Yixiang Qiu"
 copyright = "2026 - 2027, Yixiang Qiu"
-release = "0.1.0"
+
+import os
+import re
+
+def _version():
+    path = os.path.join(os.path.dirname(__file__), "..", "mk", "config.mk")
+    text = open(path, encoding="utf-8").read()
+    get = lambda k: re.search(r"^%s\s*=\s*(\d+)" % k, text, re.M).group(1)
+    return ".".join(get("VERSION_" + k) for k in ("MAJOR", "MINOR", "PATCH"))
+
+release = version = _version()
 
 extensions = []
 
