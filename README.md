@@ -52,6 +52,17 @@ make DEBUG=1 all    # -O0 -g3 with ASan and UBSan
 
 Output goes to `build/<os>/lib`: `libqds.a` and `libqds.so` (Linux) or `libqds.dylib` (macOS).
 
+## Testing
+
+Unit tests live in `test/unit/`, one `<module>.c` per module, using the bundled
+`utest` framework.
+
+```sh
+make test                 # all unit tests
+make test-vector          # one module
+make DEBUG=1 test         # with ASan and UBSan
+```
+
 ## Make targets
 
 | Target | Description |
@@ -61,6 +72,8 @@ Output goes to `build/<os>/lib`: `libqds.a` and `libqds.so` (Linux) or `libqds.d
 | `make shared` | Build `libqds.so` / `libqds.dylib` |
 | `make DEBUG=1 <target>` | Build with `-O0 -g3` and sanitizers (`SAN=address,undefined`) |
 | `make DEBUG=1 SAN=thread` | Build with ThreadSanitizer |
+| `make test` | Build and run all unit tests |
+| `make test-<module>` | Run one module's unit tests, e.g. `make test-vector` |
 | `make doc` | Build docs and serve them at `localhost:8000` with live reload |
 | `make doc-html` | Build docs into `build/docs` |
 | `make doc-check` | Check every public `qds_*` symbol is documented |

@@ -60,5 +60,10 @@ Modifiers
 - Follow `plan/conventions.md` for naming, errors, allocator, element callbacks, and headers.
 - All containers are generic and non-intrusive (they own copies of elements; each container defines only the callbacks it needs).
 
+## Source ownership
+- Never modify the user's C sources or headers (`include/`, `src/`, `test/utest/`).
+  The user writes them to learn. If one needs a change, describe it and let the user do it.
+- Agents may write tests (`test/unit/*.c`), docs, scripts, Makefiles, and CI.
+
 ## General
 - Keep responses to the user concise and brief.

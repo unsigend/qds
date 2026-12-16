@@ -57,6 +57,18 @@ for the docs.
 Output goes to ``build/<os>/lib``: ``libqds.a`` and ``libqds.so`` (Linux) or
 ``libqds.dylib`` (macOS).
 
+Testing
+-------
+
+Unit tests live in ``test/unit/``, one ``<module>.c`` per module, using the
+bundled ``utest`` framework.
+
+.. code-block:: sh
+
+   make test                 # all unit tests
+   make test-vector          # one module
+   make DEBUG=1 test         # with ASan and UBSan
+
 Make targets
 ------------
 
@@ -76,6 +88,10 @@ Make targets
      - Build with ``-O0 -g3`` and sanitizers (``SAN=address,undefined``)
    * - ``make DEBUG=1 SAN=thread``
      - Build with ThreadSanitizer
+   * - ``make test``
+     - Build and run all unit tests
+   * - ``make test-<module>``
+     - Run one module's unit tests, e.g. ``make test-vector``
    * - ``make doc``
      - Build docs and serve them at ``localhost:8000`` with live reload
    * - ``make doc-html``

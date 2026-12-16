@@ -41,7 +41,7 @@ $(OBJDIR)/%.c.o: %.c
 	@$(CC) $(CFLAGS) -MMD -MP -MF $(DEPDIR)/$*.c.d -MT $@ -c $< -o $@
 	@echo "  CC    $<"
 
-.PHONY: all static shared line clang doc doc-html doc-check docker docker-image clean version help
+.PHONY: all static shared test line clang doc doc-html doc-check docker docker-image clean version help
 .DEFAULT_GOAL := help
 
 all: static shared
@@ -58,6 +58,12 @@ $(SHARED_LIB): $(OBJS)
 	@echo "  LD    $@"
 
 static: $(STATIC_LIB)
+
+test: static
+	@$(MAKE) --no-print-directory -C test unit
+
+test-%: static
+	@$(MAKE) --no-print-directory -C test unit SUITE=$*
 
 shared: $(SHARED_LIB)
 
@@ -102,6 +108,7 @@ doc: $(DOCVENV)/.stamp
 clean:
 	@rm -rf build
 
+
 version:
 	@echo "$(LIB_NAME) v$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)"
 
@@ -115,6 +122,8 @@ help:
 	@echo "    make shared              - build lib$(LIB_NAME).$(SHLIB_EXT)"
 	@echo "    make DEBUG=1 <target>    - build with -O0 -g3 and sanitizers ($(SAN))"
 	@echo "    make DEBUG=1 SAN=thread  - build with ThreadSanitizer"
+	@echo "    make test                - build and run all unit tests"
+	@echo "    make test-<module>       - run one module's unit tests (e.g. make test-vector)"
 	@echo "    make docker              - build image and open a shell with the repo mounted"
 	@echo "    make doc                 - build docs and serve them at localhost:$(DOCPORT)"
 	@echo "    make doc-html            - build docs into $(DOCOUT)"
