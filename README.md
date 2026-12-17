@@ -40,6 +40,7 @@ consistent API.
 |---|---|---|
 | [common](https://unsigend.github.io/qds/api/common.html) | `<qds/common.h>` | Allocator interface |
 | [vector](https://unsigend.github.io/qds/api/vector.html) | `<qds/vector.h>` | Dynamic array |
+| [stack](https://unsigend.github.io/qds/api/stack.html) | `<qds/stack.h>` | LIFO adapter over vector |
 
 ## Build
 

@@ -20,6 +20,8 @@
 
 #include <qds/common.h>
 #include <qds/macros.h>
+
+#include <qds/stack.h>
 #include <qds/vector.h>
 
 #endif /* QDS_H */

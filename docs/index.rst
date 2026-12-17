@@ -14,6 +14,7 @@ Version |release| · `Source on GitHub <https://github.com/unsigend/qds>`_
 
    api/common
    api/vector
+   api/stack
 
 Features
 --------
@@ -42,6 +43,9 @@ Modules
    * - :doc:`vector <api/vector>`
      - ``<qds/vector.h>``
      - Dynamic array
+   * - :doc:`stack <api/stack>`
+     - ``<qds/stack.h>``
+     - LIFO adapter over vector
 
 Build
 -----
