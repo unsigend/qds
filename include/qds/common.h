@@ -18,8 +18,9 @@
 #ifndef QDS_COMMON_H
 #define QDS_COMMON_H
 
-#include <qds/macros.h>
 #include <stddef.h>
+
+#include <qds/macros.h>
 
 struct qds_allocator {
     void *ctx;

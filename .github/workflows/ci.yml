@@ -28,6 +28,19 @@ jobs:
       - name: Build
         run: make all DEBUG=${{ matrix.mode == 'debug' && '1' || '0' }}
 
+  test:
+    name: test (${{ matrix.os }}, ASan + UBSan)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Unit tests
+        run: make DEBUG=1 test
+
   doc-check:
     name: doc coverage
     runs-on: ubuntu-latest

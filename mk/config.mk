@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-DEBUG = 0
+DEBUG = 1
 SAN = address,undefined
 VERSION_MAJOR = 0
 VERSION_MINOR = 1

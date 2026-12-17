@@ -587,24 +587,6 @@ UTEST_CASE(qds_vec_insert_range)
     EXPECT_GE_UINT(qds_vec_cap(&v), 201);
     qds_vec_free(&v);
 
-    /* Source inside the vector, spare capacity. */
-    EXPECT_EQ_INT(qds_vec_init(&v, sizeof(int), &ca.base), 0);
-    EXPECT_EQ_INT(qds_vec_reserve(&v, 32), 0);
-    EXPECT_TRUE(push_seq(&v, 5)); /* 0 1 2 3 4 */
-    EXPECT_EQ_INT(qds_vec_insert_range(&v, 2, qds_vec_data(&v), 5), 0);
-    EXPECT_TRUE(vec_eq(&v, (int[]){0, 1, 0, 1, 2, 3, 4, 2, 3, 4}, 10));
-    qds_vec_free(&v);
-
-    /* Source inside the vector, full capacity: insert reallocates. */
-    EXPECT_EQ_INT(qds_vec_init(&v, sizeof(int), &ca.base), 0);
-    EXPECT_TRUE(fill_to_cap(&v));
-    size_t n = qds_vec_size(&v);
-    EXPECT_EQ_INT(qds_vec_insert_range(&v, 0, qds_vec_data(&v), n), 0);
-    EXPECT_EQ_UINT(qds_vec_size(&v), 2 * n);
-    for (size_t i = 0; i < 2 * n; i++)
-        EXPECT_EQ_INT(*int_at(&v, i), (int)(i % n));
-    qds_vec_free(&v);
-
     /* Allocation failure: unchanged. */
     EXPECT_EQ_INT(qds_vec_init(&v, sizeof(int), &ca.base), 0);
     EXPECT_TRUE(fill_to_cap(&v));
@@ -629,47 +611,80 @@ UTEST_CASE(qds_vec_del)
 {
     struct qds_vec v;
     struct snapshot s;
+    int out;
 
     EXPECT_EQ_INT(qds_vec_init(&v, sizeof(int), NULL), 0);
 
-    /* Empty vector: no element. */
-    EXPECT_EQ_INT(qds_vec_del(&v, 0), -ENOENT);
-    EXPECT_EQ_INT(qds_vec_del(&v, 5), -ENOENT);
+    /* Empty vector: no element, store untouched. */
+    out = -1;
+    EXPECT_EQ_INT(qds_vec_del(&v, 0, &out), -ENOENT);
+    EXPECT_EQ_INT(qds_vec_del(&v, 5, &out), -ENOENT);
+    EXPECT_EQ_INT(qds_vec_del(&v, 0, NULL), -ENOENT);
+    EXPECT_EQ_INT(out, -1);
 
-    /* Out of range: unchanged. */
+    /* Out of range: unchanged, store untouched. */
     EXPECT_TRUE(push_seq(&v, 10));
     EXPECT_TRUE(snap_take(&s, &v));
-    EXPECT_EQ_INT(qds_vec_del(&v, 10), -ERANGE);
-    EXPECT_EQ_INT(qds_vec_del(&v, 11), -ERANGE);
-    EXPECT_EQ_INT(qds_vec_del(&v, (size_t)-1), -ERANGE);
+    EXPECT_EQ_INT(qds_vec_del(&v, 10, &out), -ERANGE);
+    EXPECT_EQ_INT(qds_vec_del(&v, 11, &out), -ERANGE);
+    EXPECT_EQ_INT(qds_vec_del(&v, (size_t)-1, &out), -ERANGE);
+    EXPECT_EQ_INT(qds_vec_del(&v, 10, NULL), -ERANGE);
+    EXPECT_EQ_INT(out, -1);
     EXPECT_TRUE(snap_same(&s, &v));
 
-    /* Last, first, middle: order kept, buffer and capacity kept. */
-    EXPECT_EQ_INT(qds_vec_del(&v, 9), 0);
+    /* Last, first, middle: element copied out, order, buffer and
+       capacity kept. */
+    EXPECT_EQ_INT(qds_vec_del(&v, 9, &out), 0);
+    EXPECT_EQ_INT(out, 9);
     EXPECT_TRUE(vec_eq(&v, (int[]){0, 1, 2, 3, 4, 5, 6, 7, 8}, 9));
-    EXPECT_EQ_INT(qds_vec_del(&v, 0), 0);
+    EXPECT_EQ_INT(qds_vec_del(&v, 0, &out), 0);
+    EXPECT_EQ_INT(out, 0);
     EXPECT_TRUE(vec_eq(&v, (int[]){1, 2, 3, 4, 5, 6, 7, 8}, 8));
-    EXPECT_EQ_INT(qds_vec_del(&v, 3), 0);
+    EXPECT_EQ_INT(qds_vec_del(&v, 3, &out), 0);
+    EXPECT_EQ_INT(out, 4);
     EXPECT_TRUE(vec_eq(&v, (int[]){1, 2, 3, 5, 6, 7, 8}, 7));
     EXPECT_EQ_UINT(qds_vec_cap(&v), s.cap);
     EXPECT_EQ_PTR(qds_vec_data(&v), s.data);
 
-    /* Delete down to empty, then no element. */
-    while (!qds_vec_empty(&v))
-        EXPECT_EQ_INT(qds_vec_del(&v, 0), 0);
-    EXPECT_EQ_UINT(qds_vec_size(&v), 0);
+    /* NULL store discards the element. */
+    EXPECT_EQ_INT(qds_vec_del(&v, 1, NULL), 0);
+    EXPECT_TRUE(vec_eq(&v, (int[]){1, 3, 5, 6, 7, 8}, 6));
+
+    /* Delete down to empty from the front, then no element. */
+    for (int i = 0; i < 6; i++) {
+        int expect = *int_at(&v, 0);
+        EXPECT_EQ_INT(qds_vec_del(&v, 0, &out), 0);
+        EXPECT_EQ_INT(out, expect);
+    }
+    EXPECT_TRUE(qds_vec_empty(&v));
     EXPECT_EQ_UINT(qds_vec_cap(&v), s.cap);
-    EXPECT_EQ_INT(qds_vec_del(&v, 0), -ENOENT);
+    EXPECT_EQ_INT(qds_vec_del(&v, 0, &out), -ENOENT);
 
     /* Still usable. */
     EXPECT_TRUE(push_seq(&v, 3));
     EXPECT_TRUE(vec_is_seq(&v, 3));
     qds_vec_free(&v);
 
-    /* Odd element size. */
+    /* Struct elements: whole element copied. */
+    EXPECT_EQ_INT(qds_vec_init(&v, sizeof(struct point), NULL), 0);
+    struct point p = {.x = 1, .y = 0.5, .tag = 'a'};
+    struct point q = {.x = 2, .y = 1.5, .tag = 'b'};
+    struct point r = {0};
+    EXPECT_EQ_INT(qds_vec_push(&v, &p), 0);
+    EXPECT_EQ_INT(qds_vec_push(&v, &q), 0);
+    EXPECT_EQ_INT(qds_vec_del(&v, 0, &r), 0);
+    EXPECT_EQ_INT(r.x, 1);
+    EXPECT_EQ_DOUBLE(r.y, 0.5);
+    EXPECT_EQ_CHAR(r.tag, 'a');
+    EXPECT_EQ_INT(((struct point *)qds_vec_front(&v))->x, 2);
+    qds_vec_free(&v);
+
+    /* Odd element size: exactly elem_size bytes written. */
     EXPECT_EQ_INT(qds_vec_init(&v, 3, NULL), 0);
     EXPECT_EQ_INT(qds_vec_push_range(&v, "aaabbbccc", 3), 0);
-    EXPECT_EQ_INT(qds_vec_del(&v, 1), 0);
+    char buf[] = "xxxx";
+    EXPECT_EQ_INT(qds_vec_del(&v, 1, buf), 0);
+    EXPECT_TRUE(memcmp(buf, "bbbx", 4) == 0);
     EXPECT_EQ_UINT(qds_vec_size(&v), 2);
     EXPECT_TRUE(memcmp(qds_vec_data(&v), "aaaccc", 6) == 0);
     qds_vec_free(&v);
@@ -826,16 +841,6 @@ UTEST_CASE(qds_vec_push_range)
     EXPECT_TRUE(vec_is_seq(&v, 16));
     qds_vec_free(&v);
 
-    /* Source is the vector itself, full capacity: contents doubled. */
-    EXPECT_EQ_INT(qds_vec_init(&v, sizeof(int), &ca.base), 0);
-    EXPECT_TRUE(fill_to_cap(&v));
-    size_t n = qds_vec_size(&v);
-    EXPECT_EQ_INT(qds_vec_push_range(&v, qds_vec_data(&v), n), 0);
-    EXPECT_EQ_UINT(qds_vec_size(&v), 2 * n);
-    for (size_t i = 0; i < 2 * n; i++)
-        EXPECT_EQ_INT(*int_at(&v, i), (int)(i % n));
-    qds_vec_free(&v);
-
     /* Allocation failure: unchanged. */
     EXPECT_EQ_INT(qds_vec_init(&v, sizeof(int), &ca.base), 0);
     ca.fail = true;
@@ -865,35 +870,198 @@ UTEST_CASE(qds_vec_push_range)
 UTEST_CASE(qds_vec_pop)
 {
     struct qds_vec v;
+    int out;
 
     EXPECT_EQ_INT(qds_vec_init(&v, sizeof(int), NULL), 0);
 
-    /* Empty vector: no element. */
-    EXPECT_EQ_INT(qds_vec_pop(&v), -ENOENT);
+    /* Empty vector: no element, store untouched. */
+    out = -1;
+    EXPECT_EQ_INT(qds_vec_pop(&v, &out), -ENOENT);
+    EXPECT_EQ_INT(out, -1);
+    EXPECT_EQ_INT(qds_vec_pop(&v, NULL), -ENOENT);
     EXPECT_EQ_UINT(qds_vec_size(&v), 0);
 
-    /* Removes the last element; buffer and capacity kept. */
+    /* Copies out the last element; buffer and capacity kept. */
     EXPECT_TRUE(push_seq(&v, 5));
     size_t cap = qds_vec_cap(&v);
     void *data = qds_vec_data(&v);
-    EXPECT_EQ_INT(qds_vec_pop(&v), 0);
+    EXPECT_EQ_INT(qds_vec_pop(&v, &out), 0);
+    EXPECT_EQ_INT(out, 4);
     EXPECT_TRUE(vec_is_seq(&v, 4));
-    EXPECT_EQ_INT(*(int *)qds_vec_back(&v), 3);
     EXPECT_EQ_UINT(qds_vec_cap(&v), cap);
     EXPECT_EQ_PTR(qds_vec_data(&v), data);
 
-    /* Pop down to empty, then no element. */
-    for (int i = 3; i >= 0; i--) {
-        EXPECT_EQ_INT(*(int *)qds_vec_back(&v), i);
-        EXPECT_EQ_INT(qds_vec_pop(&v), 0);
+    /* NULL store discards the element. */
+    EXPECT_EQ_INT(qds_vec_pop(&v, NULL), 0);
+    EXPECT_TRUE(vec_is_seq(&v, 3));
+
+    /* Pop down to empty in reverse order, then no element. */
+    for (int i = 2; i >= 0; i--) {
+        EXPECT_EQ_INT(qds_vec_pop(&v, &out), 0);
+        EXPECT_EQ_INT(out, i);
     }
     EXPECT_TRUE(qds_vec_empty(&v));
-    EXPECT_EQ_INT(qds_vec_pop(&v), -ENOENT);
+    out = -1;
+    EXPECT_EQ_INT(qds_vec_pop(&v, &out), -ENOENT);
+    EXPECT_EQ_INT(out, -1);
     EXPECT_EQ_UINT(qds_vec_cap(&v), cap);
 
     /* Still usable. */
     EXPECT_TRUE(push_seq(&v, 2));
     EXPECT_TRUE(vec_is_seq(&v, 2));
+    qds_vec_free(&v);
+
+    /* Struct elements: whole element copied. */
+    EXPECT_EQ_INT(qds_vec_init(&v, sizeof(struct point), NULL), 0);
+    struct point p = {.x = 3, .y = 1.5, .tag = 'z'};
+    struct point q = {0};
+    EXPECT_EQ_INT(qds_vec_push(&v, &p), 0);
+    EXPECT_EQ_INT(qds_vec_pop(&v, &q), 0);
+    EXPECT_EQ_INT(q.x, 3);
+    EXPECT_EQ_DOUBLE(q.y, 1.5);
+    EXPECT_EQ_CHAR(q.tag, 'z');
+    EXPECT_TRUE(qds_vec_empty(&v));
+    qds_vec_free(&v);
+
+    /* Odd element size: exactly elem_size bytes written. */
+    EXPECT_EQ_INT(qds_vec_init(&v, 3, NULL), 0);
+    EXPECT_EQ_INT(qds_vec_push_range(&v, "aaabbb", 2), 0);
+    char buf[] = "xxxx";
+    EXPECT_EQ_INT(qds_vec_pop(&v, buf), 0);
+    EXPECT_TRUE(memcmp(buf, "bbbx", 4) == 0);
+    EXPECT_EQ_UINT(qds_vec_size(&v), 1);
+    qds_vec_free(&v);
+}
+
+static int cmp_int(const void *a, const void *b)
+{
+    int x = *(const int *)a;
+    int y = *(const int *)b;
+
+    return (x > y) - (x < y);
+}
+
+static int cmp_int_desc(const void *a, const void *b)
+{
+    return cmp_int(b, a);
+}
+
+static int cmp_point_x(const void *a, const void *b)
+{
+    const struct point *p = a;
+    const struct point *q = b;
+
+    return cmp_int(&p->x, &q->x);
+}
+
+static int cmp_3bytes(const void *a, const void *b)
+{
+    return memcmp(a, b, 3);
+}
+
+/* True if v's ints are in non-decreasing order. */
+static bool vec_sorted(struct qds_vec *v)
+{
+    for (size_t i = 1; i < qds_vec_size(v); i++)
+        if (*int_at(v, i - 1) > *int_at(v, i))
+            return false;
+    return true;
+}
+
+UTEST_CASE(qds_vec_sort)
+{
+    struct qds_vec v;
+    struct counting_alloc ca;
+
+    counting_alloc_init(&ca);
+    EXPECT_EQ_INT(qds_vec_init(&v, sizeof(int), &ca.base), 0);
+
+    /* Empty vector: no-op. */
+    qds_vec_sort(&v, cmp_int);
+    EXPECT_EQ_UINT(qds_vec_size(&v), 0);
+    EXPECT_NULL(qds_vec_data(&v));
+
+    /* Single element. */
+    int x = 42;
+    EXPECT_EQ_INT(qds_vec_push(&v, &x), 0);
+    qds_vec_sort(&v, cmp_int);
+    EXPECT_TRUE(vec_eq(&v, (int[]){42}, 1));
+    qds_vec_clear(&v);
+
+    /* Already sorted. */
+    EXPECT_TRUE(push_seq(&v, 50));
+    qds_vec_sort(&v, cmp_int);
+    EXPECT_TRUE(vec_is_seq(&v, 50));
+    qds_vec_clear(&v);
+
+    /* Reverse order. */
+    for (int i = 49; i >= 0; i--)
+        EXPECT_EQ_INT(qds_vec_push(&v, &i), 0);
+    qds_vec_sort(&v, cmp_int);
+    EXPECT_TRUE(vec_is_seq(&v, 50));
+    qds_vec_clear(&v);
+
+    /* Duplicates and negatives. */
+    EXPECT_EQ_INT(
+        qds_vec_push_range(&v, (int[]){3, -1, 3, 0, -7, 3, 2, -1}, 8), 0);
+    qds_vec_sort(&v, cmp_int);
+    EXPECT_TRUE(vec_eq(&v, (int[]){-7, -1, -1, 0, 2, 3, 3, 3}, 8));
+    qds_vec_clear(&v);
+
+    /* Pseudo-random input: sorted, same multiset (sum kept). */
+    unsigned seed = 12345;
+    long sum = 0;
+    for (int i = 0; i < 500; i++) {
+        seed = seed * 1103515245u + 12345u;
+        x = (int)(seed >> 16) % 1000 - 500;
+        sum += x;
+        EXPECT_EQ_INT(qds_vec_push(&v, &x), 0);
+    }
+    size_t cap = qds_vec_cap(&v);
+    void *data = qds_vec_data(&v);
+    size_t calls = ca.calls;
+    qds_vec_sort(&v, cmp_int);
+    EXPECT_TRUE(vec_sorted(&v));
+    EXPECT_EQ_UINT(qds_vec_size(&v), 500);
+    long after = 0;
+    for (size_t i = 0; i < 500; i++)
+        after += *int_at(&v, i);
+    EXPECT_EQ_INT(after, sum);
+
+    /* Sorting allocates nothing through the vector's allocator. */
+    EXPECT_EQ_UINT(qds_vec_cap(&v), cap);
+    EXPECT_EQ_PTR(qds_vec_data(&v), data);
+    EXPECT_EQ_UINT(ca.calls, calls);
+
+    /* Comparator decides the order. */
+    qds_vec_sort(&v, cmp_int_desc);
+    for (size_t i = 1; i < 500; i++)
+        EXPECT_GE_INT(*int_at(&v, i - 1), *int_at(&v, i));
+    qds_vec_free(&v);
+    EXPECT_EQ_UINT(ca.live, 0);
+
+    /* Struct elements: whole elements move together. */
+    EXPECT_EQ_INT(qds_vec_init(&v, sizeof(struct point), NULL), 0);
+    for (int i = 0; i < 20; i++) {
+        struct point p = {.x = (i * 7) % 20, .y = 0.0, .tag = 'a'};
+        p.y = p.x * 2.0;
+        p.tag = (char)('a' + p.x);
+        EXPECT_EQ_INT(qds_vec_push(&v, &p), 0);
+    }
+    qds_vec_sort(&v, cmp_point_x);
+    for (size_t i = 0; i < 20; i++) {
+        const struct point *p = qds_vec_at(&v, i);
+        EXPECT_EQ_INT(p->x, (int)i);
+        EXPECT_EQ_DOUBLE(p->y, (double)i * 2.0);
+        EXPECT_EQ_CHAR(p->tag, (char)('a' + i));
+    }
+    qds_vec_free(&v);
+
+    /* Odd element size. */
+    EXPECT_EQ_INT(qds_vec_init(&v, 3, NULL), 0);
+    EXPECT_EQ_INT(qds_vec_push_range(&v, "cccaaabbb", 3), 0);
+    qds_vec_sort(&v, cmp_3bytes);
+    EXPECT_TRUE(memcmp(qds_vec_data(&v), "aaabbbccc", 9) == 0);
     qds_vec_free(&v);
 }
 
@@ -953,5 +1121,6 @@ UTEST_SUITE(vector)
     UTEST_RUNCASE(qds_vec_push);
     UTEST_RUNCASE(qds_vec_push_range);
     UTEST_RUNCASE(qds_vec_pop);
+    UTEST_RUNCASE(qds_vec_sort);
     UTEST_RUNCASE(accessors);
 }

@@ -18,6 +18,8 @@
 #ifndef QDS_H
 #define QDS_H
 
+#include <qds/common.h>
+#include <qds/macros.h>
 #include <qds/vector.h>
 
 #endif /* QDS_H */

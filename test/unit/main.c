@@ -37,7 +37,7 @@ int main(int argc, char *argv[])
     int nthreads = NTHREADS;
     const char *suite = "all";
 
-    UTEST_INIT(UTF_STOPONASS | UTF_SHOWSUITE | UTF_STOPONCASE);
+    UTEST_INIT(UTF_STOPONASS | UTF_SHOWSUITE);
 
 #define QDS_SUITE(name) UTEST_ADDSUITE(name);
 #include "suites.h"
@@ -56,12 +56,18 @@ int main(int argc, char *argv[])
     }
 
     if (strcmp(suite, "all") == 0) {
+        /* All suites: suite results only. */
+        UTEST_ADDFLAG(UTF_STOPONCASE);
         UTEST_RUNSUITES_THREAD(nthreads);
-    } else if (UTEST_RUNSUITE(suite) != 0) {
-        fprintf(stderr, "unknown test suite: %s\n", suite);
-        UTEST_SHOWSUITES();
-        UTEST_FINI();
-        return EXIT_FAILURE;
+    } else {
+        /* One suite: every case result, passed ones included. */
+        UTEST_ADDFLAG(UTF_SHOWCASE);
+        if (UTEST_RUNSUITE(suite) != 0) {
+            fprintf(stderr, "unknown test suite: %s\n", suite);
+            UTEST_SHOWSUITES();
+            UTEST_FINI();
+            return EXIT_FAILURE;
+        }
     }
 
     UTEST_FINI();

@@ -6,8 +6,9 @@ vector
 Dynamic array of fixed-size elements. Same semantics as C++ ``std::vector``.
 Elements are plain values copied in with ``memcpy``. Capacity grows by 2x.
 
-Any call that reallocates invalidates element pointers. Source pointers passed
-to ``insert`` and ``push`` may point into the vector itself.
+Any call that reallocates invalidates element pointers.
+The byte size (``capacity * elem_size``) must not exceed ``SIZE_MAX``;
+overflow is undefined behavior and not checked.
 
 Types
 -----
@@ -122,6 +123,7 @@ Modifiers
 .. c:function:: int qds_vec_insert(struct qds_vec *vec, size_t idx, const void *data)
 
    Insert a copy of ``data`` before position ``idx``. ``idx == size`` appends.
+   ``data`` may point into the vector.
 
    **Returns:** 0, ``-ERANGE`` if ``idx > size``, or ``-ENOMEM``.
 
@@ -131,22 +133,25 @@ Modifiers
 
    Insert ``n`` elements from ``data`` before position ``idx``.
    If ``n`` is 0, does nothing and ``data`` may be ``NULL``.
+   ``data`` must not point into the vector (undefined behavior).
 
    **Returns:** 0, ``-ERANGE`` if ``idx > size``, or ``-ENOMEM``.
 
    **Complexity:** O(n + size - idx), amortized.
 
-.. c:function:: int qds_vec_del(struct qds_vec *vec, size_t idx)
+.. c:function:: int qds_vec_del(struct qds_vec *vec, size_t idx, void *store)
 
-   Remove element ``idx``. Later elements shift down; order is kept.
+   Remove element ``idx`` and copy it to ``store``. ``store`` may be ``NULL``
+   to discard it. Later elements shift down; order is kept.
 
-   **Returns:** 0, ``-ENOENT`` if empty, or ``-ERANGE`` if ``idx >= size``.
+   **Returns:** 0, ``-ENOENT`` if empty, or ``-ERANGE`` if ``idx >= size``
+   (``store`` untouched on error).
 
    **Complexity:** O(size - idx).
 
 .. c:function:: int qds_vec_push(struct qds_vec *vec, const void *data)
 
-   Append a copy of ``data``.
+   Append a copy of ``data``. ``data`` may point into the vector.
 
    **Returns:** 0, or ``-ENOMEM``.
 
@@ -156,18 +161,30 @@ Modifiers
 
    Append ``n`` elements from ``data``.
    If ``n`` is 0, does nothing and ``data`` may be ``NULL``.
+   ``data`` must not point into the vector (undefined behavior).
 
    **Returns:** 0, or ``-ENOMEM``.
 
    **Complexity:** amortized O(n).
 
-.. c:function:: int qds_vec_pop(struct qds_vec *vec)
+.. c:function:: int qds_vec_pop(struct qds_vec *vec, void *store)
 
-   Remove the last element. Read it first with :c:macro:`qds_vec_back`.
+   Remove the last element and copy it to ``store``.
+   ``store`` may be ``NULL`` to discard it.
 
-   **Returns:** 0, or ``-ENOENT`` if empty.
+   **Returns:** 0, or ``-ENOENT`` if empty (``store`` untouched).
 
    **Complexity:** O(1).
+
+Operations
+----------
+
+.. c:function:: void qds_vec_sort(struct qds_vec *vec, int (*cmp)(const void *, const void *))
+
+   Sort elements in place by ``cmp`` (as ``qsort``). Not stable.
+   No-op on an empty vector.
+
+   **Complexity:** O(n log n) typical.
 
 Example
 -------
@@ -180,7 +197,7 @@ Example
    for (int i = 0; i < 10; i++)
        qds_vec_push(&v, &i);
 
-   int last = *(int *)qds_vec_back(&v);   /* 9 */
-   qds_vec_pop(&v);
+   int last;
+   qds_vec_pop(&v, &last);   /* last == 9 */
 
    qds_vec_free(&v);
