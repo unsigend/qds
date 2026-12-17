@@ -15,8 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <qds/common.h>
 #include <stdlib.h>
+#include <string.h>
+
+#include <qds/common.h>
 
 static void *libc_alloc(void *ctx, size_t size)
 {
@@ -49,3 +51,35 @@ const struct qds_allocator qds_allocator_libc = {
     .free = libc_free,
     .aligned_alloc = libc_aligned_alloc,
 };
+
+void qds_swap(void *lhs, void *rhs, size_t sz)
+{
+    unsigned long word;
+    unsigned char byte;
+    size_t i = 0;
+
+    if (lhs == rhs)
+        return;
+
+    for (; i + sizeof(word) <= sz; i += sizeof(word)) {
+        memcpy(&word, (unsigned char *)lhs + i, sizeof(word));
+        memcpy((unsigned char *)lhs + i, (unsigned char *)rhs + i,
+               sizeof(word));
+        memcpy((unsigned char *)rhs + i, &word, sizeof(word));
+    }
+    for (; i < sz; i++) {
+        byte = ((unsigned char *)lhs)[i];
+        ((unsigned char *)lhs)[i] = ((unsigned char *)rhs)[i];
+        ((unsigned char *)rhs)[i] = byte;
+    }
+}
+
+void qds_reverse(void *buf, size_t len, size_t sz)
+{
+    if (len == 0 || len == 1)
+        return;
+
+    for (size_t i = 0; i < len / 2; i++)
+        qds_swap((unsigned char *)buf + i * sz,
+                 (unsigned char *)buf + (len - i - 1) * sz, sz);
+}

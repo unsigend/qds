@@ -3,7 +3,7 @@ common
 
 ``#include <qds/common.h>``
 
-Allocator interface shared by all containers.
+Allocator interface shared by all containers, and generic memory utilities.
 
 Types
 -----
@@ -30,3 +30,21 @@ Variables
 
    Default allocator: ``malloc``, ``realloc``, ``free``, ``aligned_alloc``.
    Used when a container's ``init`` receives ``NULL``.
+
+Utilities
+---------
+
+.. c:function:: void qds_swap(void *lhs, void *rhs, size_t sz)
+
+   Swap the ``sz`` bytes at ``lhs`` and ``rhs``.
+   ``lhs == rhs`` and ``sz == 0`` do nothing.
+   Partially overlapping regions are undefined behavior.
+
+   **Complexity:** O(sz).
+
+.. c:function:: void qds_reverse(void *buf, size_t len, size_t sz)
+
+   Reverse the order of ``len`` elements of ``sz`` bytes each in ``buf``.
+   ``len <= 1`` and ``sz == 0`` do nothing; ``buf`` may then be ``NULL``.
+
+   **Complexity:** O(len * sz).

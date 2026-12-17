@@ -32,4 +32,7 @@ struct qds_allocator {
 
 QDS_API extern const struct qds_allocator qds_allocator_libc;
 
+QDS_API extern void qds_swap(void *lhs, void *rhs, size_t sz);
+QDS_API extern void qds_reverse(void *buf, size_t len, size_t sz);
+
 #endif /* QDS_COMMON_H */
