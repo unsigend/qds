@@ -3,3 +3,4 @@ plan/
 compile_commands.json
 .cache/
 .venv/
+CLAUDE.md

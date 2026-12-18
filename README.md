@@ -44,6 +44,7 @@ consistent API.
 | [deque](https://unsigend.github.io/qds/api/deque.html) | `<qds/deque.h>` | Double-ended queue (ring buffer) |
 | [queue](https://unsigend.github.io/qds/api/queue.html) | `<qds/queue.h>` | FIFO adapter over deque |
 | [list](https://unsigend.github.io/qds/api/list.html) | `<qds/list.h>` | Doubly linked list (owns its elements) |
+| [slist](https://unsigend.github.io/qds/api/slist.html) | `<qds/slist.h>` | Singly linked list (owns its elements) |
 
 ## Build
 

@@ -18,6 +18,7 @@ Version |release| · `Source on GitHub <https://github.com/unsigend/qds>`_
    api/deque
    api/queue
    api/list
+   api/slist
 
 Features
 --------
@@ -58,6 +59,9 @@ Modules
    * - :doc:`list <api/list>`
      - ``<qds/list.h>``
      - Doubly linked list (owns its elements)
+   * - :doc:`slist <api/slist>`
+     - ``<qds/slist.h>``
+     - Singly linked list (owns its elements)
 
 Build
 -----
