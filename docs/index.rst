@@ -15,6 +15,7 @@ Version |release| · `Source on GitHub <https://github.com/unsigend/qds>`_
    api/common
    api/vector
    api/stack
+   api/deque
 
 Features
 --------
@@ -39,13 +40,16 @@ Modules
      - Description
    * - :doc:`common <api/common>`
      - ``<qds/common.h>``
-     - Allocator interface
+     - Allocator interface, swap and reverse utilities
    * - :doc:`vector <api/vector>`
      - ``<qds/vector.h>``
      - Dynamic array
    * - :doc:`stack <api/stack>`
      - ``<qds/stack.h>``
      - LIFO adapter over vector
+   * - :doc:`deque <api/deque>`
+     - ``<qds/deque.h>``
+     - Double-ended queue (ring buffer)
 
 Build
 -----

@@ -7,6 +7,7 @@ Dynamic array of fixed-size elements. Same semantics as C++ ``std::vector``.
 Elements are plain values copied in with ``memcpy``. Capacity grows by 2x.
 
 Any call that reallocates invalidates element pointers.
+Source pointers (``data``) must not point into the vector; undefined behavior.
 The byte size (``capacity * elem_size``) must not exceed ``SIZE_MAX``;
 overflow is undefined behavior and not checked.
 
@@ -123,7 +124,6 @@ Modifiers
 .. c:function:: int qds_vec_insert(struct qds_vec *vec, size_t idx, const void *data)
 
    Insert a copy of ``data`` before position ``idx``. ``idx == size`` appends.
-   ``data`` may point into the vector.
 
    **Returns:** 0, ``-ERANGE`` if ``idx > size``, or ``-ENOMEM``.
 
@@ -133,7 +133,6 @@ Modifiers
 
    Insert ``n`` elements from ``data`` before position ``idx``.
    If ``n`` is 0, does nothing and ``data`` may be ``NULL``.
-   ``data`` must not point into the vector (undefined behavior).
 
    **Returns:** 0, ``-ERANGE`` if ``idx > size``, or ``-ENOMEM``.
 
@@ -151,7 +150,7 @@ Modifiers
 
 .. c:function:: int qds_vec_push(struct qds_vec *vec, const void *data)
 
-   Append a copy of ``data``. ``data`` may point into the vector.
+   Append a copy of ``data``.
 
    **Returns:** 0, or ``-ENOMEM``.
 
@@ -161,7 +160,6 @@ Modifiers
 
    Append ``n`` elements from ``data``.
    If ``n`` is 0, does nothing and ``data`` may be ``NULL``.
-   ``data`` must not point into the vector (undefined behavior).
 
    **Returns:** 0, or ``-ENOMEM``.
 

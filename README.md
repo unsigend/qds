@@ -38,9 +38,10 @@ consistent API.
 
 | Module | Header | Description |
 |---|---|---|
-| [common](https://unsigend.github.io/qds/api/common.html) | `<qds/common.h>` | Allocator interface |
+| [common](https://unsigend.github.io/qds/api/common.html) | `<qds/common.h>` | Allocator interface, swap and reverse utilities |
 | [vector](https://unsigend.github.io/qds/api/vector.html) | `<qds/vector.h>` | Dynamic array |
 | [stack](https://unsigend.github.io/qds/api/stack.html) | `<qds/stack.h>` | LIFO adapter over vector |
+| [deque](https://unsigend.github.io/qds/api/deque.html) | `<qds/deque.h>` | Double-ended queue (ring buffer) |
 
 ## Build
 

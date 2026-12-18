@@ -475,28 +475,6 @@ UTEST_CASE(qds_vec_insert)
     EXPECT_GE_UINT(qds_vec_cap(&v), 100);
     qds_vec_free(&v);
 
-    /* Source inside the vector, spare capacity: source shifts during insert. */
-    EXPECT_EQ_INT(qds_vec_init(&v, sizeof(int), &ca.base), 0);
-    EXPECT_EQ_INT(qds_vec_reserve(&v, 16), 0);
-    EXPECT_TRUE(push_seq(&v, 4)); /* 0 1 2 3 */
-    EXPECT_EQ_INT(qds_vec_insert(&v, 0, qds_vec_at(&v, 1)), 0);
-    EXPECT_TRUE(vec_eq(&v, (int[]){1, 0, 1, 2, 3}, 5));
-    EXPECT_EQ_INT(qds_vec_insert(&v, 2, qds_vec_back(&v)), 0);
-    EXPECT_TRUE(vec_eq(&v, (int[]){1, 0, 3, 1, 2, 3}, 6));
-    qds_vec_free(&v);
-
-    /* Source inside the vector, full capacity: insert reallocates. */
-    EXPECT_EQ_INT(qds_vec_init(&v, sizeof(int), &ca.base), 0);
-    EXPECT_TRUE(fill_to_cap(&v));
-    size_t n = qds_vec_size(&v);
-    int last = *(int *)qds_vec_back(&v);
-    EXPECT_EQ_INT(qds_vec_insert(&v, 0, qds_vec_back(&v)), 0);
-    EXPECT_EQ_UINT(qds_vec_size(&v), n + 1);
-    EXPECT_EQ_INT(*int_at(&v, 0), last);
-    for (size_t i = 1; i <= n; i++)
-        EXPECT_EQ_INT(*int_at(&v, i), (int)(i - 1));
-    qds_vec_free(&v);
-
     /* Allocation failure when full: unchanged. */
     EXPECT_EQ_INT(qds_vec_init(&v, sizeof(int), &ca.base), 0);
     EXPECT_TRUE(fill_to_cap(&v));
@@ -732,17 +710,6 @@ UTEST_CASE(qds_vec_push)
     EXPECT_EQ_INT(qds_vec_push(&v, &x), 0);
     EXPECT_EQ_UINT(qds_vec_cap(&v), 2 * cap);
     EXPECT_TRUE(vec_is_seq(&v, cap + 1));
-    qds_vec_free(&v);
-
-    /* Source inside the vector, full capacity. */
-    EXPECT_EQ_INT(qds_vec_init(&v, sizeof(int), &ca.base), 0);
-    EXPECT_TRUE(fill_to_cap(&v));
-    size_t n = qds_vec_size(&v);
-    EXPECT_EQ_INT(qds_vec_push(&v, qds_vec_back(&v)), 0);
-    EXPECT_EQ_UINT(qds_vec_size(&v), n + 1);
-    EXPECT_EQ_INT(*int_at(&v, n), (int)(n - 1));
-    EXPECT_EQ_INT(qds_vec_push(&v, qds_vec_front(&v)), 0);
-    EXPECT_EQ_INT(*int_at(&v, n + 1), 0);
     qds_vec_free(&v);
 
     /* Allocation failure on an empty vector. */

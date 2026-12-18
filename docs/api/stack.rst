@@ -7,6 +7,7 @@ LIFO adapter over :c:struct:`qds_vec`. Same semantics as C++ ``std::stack``.
 Elements are plain values copied in with ``memcpy``.
 
 Any call that reallocates invalidates element pointers.
+Source pointers (``data``) must not point into the stack; undefined behavior.
 
 Types
 -----
@@ -67,7 +68,7 @@ Modifiers
 
 .. c:function:: int qds_stack_push(struct qds_stack *stack, const void *data)
 
-   Push a copy of ``data``. ``data`` may point into the stack.
+   Push a copy of ``data``.
 
    **Returns:** 0, or ``-ENOMEM``.
 
@@ -77,7 +78,6 @@ Modifiers
 
    Push ``n`` elements from ``data`` in order; ``data[n - 1]`` ends on top.
    If ``n`` is 0, does nothing and ``data`` may be ``NULL``.
-   ``data`` must not point into the stack (undefined behavior).
 
    **Returns:** 0, or ``-ENOMEM`` (stack unchanged).
 

@@ -27,17 +27,6 @@
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-static inline int inside_vec(struct qds_vec *vec, const void *p)
-{
-    return (uintptr_t)p >= (uintptr_t)vec->data &&
-           (uintptr_t)p < (uintptr_t)vec->data + vec->len * vec->elem_size;
-}
-
-static inline size_t index_of(struct qds_vec *vec, const void *p)
-{
-    return ((uintptr_t)p - (uintptr_t)vec->data) / vec->elem_size;
-}
-
 /* Grow the vector amortized guarantees the new capacity is at least double the
  * old one and push still cost amortized O(1). */
 static inline int grow_amortized(struct qds_vec *vec, size_t needed)
@@ -119,14 +108,9 @@ void qds_vec_clear(struct qds_vec *vec) { vec->len = 0; }
 int qds_vec_insert(struct qds_vec *vec, size_t idx, const void *data)
 {
     int err;
-    int inside;
-    size_t data_idx;
 
     if (idx > vec->len)
         return -ERANGE;
-
-    inside = inside_vec(vec, data);
-    data_idx = inside ? index_of(vec, data) : 0;
 
     if (vec->len == vec->cap) {
         if ((err = grow_amortized(vec, 1)))
@@ -135,14 +119,6 @@ int qds_vec_insert(struct qds_vec *vec, size_t idx, const void *data)
 
     memmove(qds_vec_at(vec, idx + 1), qds_vec_at(vec, idx),
             (vec->len - idx) * vec->elem_size);
-
-    if (inside) {
-        if (data_idx < idx)
-            data = qds_vec_at(vec, data_idx);
-        else
-            data = qds_vec_at(vec, data_idx + 1);
-    }
-
     memcpy(qds_vec_at(vec, idx), data, vec->elem_size);
     vec->len++;
 
@@ -192,13 +168,8 @@ int qds_vec_push(struct qds_vec *vec, const void *data)
     int err;
 
     if (vec->len == vec->cap) {
-        int inside = inside_vec(vec, data);
-        size_t data_idx = inside ? index_of(vec, data) : 0;
-
         if ((err = grow_amortized(vec, 1)))
             return err;
-        if (inside)
-            data = qds_vec_at(vec, data_idx);
     }
 
     memcpy(qds_vec_at(vec, vec->len), data, vec->elem_size);
