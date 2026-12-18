@@ -17,6 +17,7 @@ Version |release| · `Source on GitHub <https://github.com/unsigend/qds>`_
    api/stack
    api/deque
    api/queue
+   api/list
 
 Features
 --------
@@ -54,6 +55,9 @@ Modules
    * - :doc:`queue <api/queue>`
      - ``<qds/queue.h>``
      - FIFO adapter over deque
+   * - :doc:`list <api/list>`
+     - ``<qds/list.h>``
+     - Doubly linked list (owns its elements)
 
 Build
 -----

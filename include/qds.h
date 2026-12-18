@@ -22,6 +22,7 @@
 #include <qds/macros.h>
 
 #include <qds/deque.h>
+#include <qds/list.h>
 #include <qds/queue.h>
 #include <qds/stack.h>
 #include <qds/vector.h>
