@@ -59,7 +59,7 @@ Lifetime
 
 .. c:function:: void qds_stack_free(struct qds_stack *stack)
 
-   Release the buffer. ``stack`` may be initialized again.
+   Release the buffer. ``stack`` may be initialized again. ``NULL`` is a no-op.
 
    **Complexity:** O(1).
 

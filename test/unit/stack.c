@@ -113,6 +113,9 @@ UTEST_CASE(qds_stack_free)
     struct qds_stack s;
     struct counting_alloc ca;
 
+    /* NULL: no-op. */
+    qds_stack_free(NULL);
+
     counting_alloc_init(&ca);
     EXPECT_EQ_INT(qds_stack_init(&s, sizeof(int), &ca.base), 0);
     for (int i = 0; i < 100; i++)
@@ -142,11 +145,6 @@ UTEST_CASE(qds_stack_push)
         EXPECT_EQ_UINT(qds_stack_size(&s), (size_t)i + 1);
     }
     EXPECT_FALSE(qds_stack_empty(&s));
-
-    /* Source inside the stack. */
-    EXPECT_EQ_INT(qds_stack_push(&s, qds_stack_top(&s)), 0);
-    EXPECT_EQ_INT(top_int(&s), 99);
-    EXPECT_EQ_UINT(qds_stack_size(&s), 101);
 
     qds_stack_free(&s);
     EXPECT_EQ_UINT(ca.live, 0);

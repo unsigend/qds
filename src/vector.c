@@ -16,7 +16,6 @@
  */
 
 #include <errno.h>
-#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -25,14 +24,13 @@
 
 #define GROW_FACTOR 2
 
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-
 /* Grow the vector amortized guarantees the new capacity is at least double the
- * old one and push still cost amortized O(1). */
+ * old one and push still cost amortized O(1). The needed specify how much extra
+ * space is needed to grow the vector. */
 static inline int grow_amortized(struct qds_vec *vec, size_t needed)
 {
     size_t required = vec->len + needed;
-    size_t newcap = MAX(GROW_FACTOR * vec->cap, required);
+    size_t newcap = QDS_MAX(GROW_FACTOR * vec->cap, required);
     return qds_vec_reserve(vec, newcap);
 }
 
@@ -43,11 +41,12 @@ int qds_vec_init(struct qds_vec *vec, size_t elem_size,
         return -EINVAL;
 
     memset(vec, 0, sizeof(struct qds_vec));
-    vec->elem_size = elem_size;
+
     if (allocator == NULL)
         vec->allocator = &qds_allocator_libc;
     else
         vec->allocator = allocator;
+    vec->elem_size = elem_size;
 
     return 0;
 }
@@ -56,7 +55,7 @@ void qds_vec_free(struct qds_vec *vec)
 {
     if (vec == NULL)
         return;
-    qds_vec_clear(vec);
+
     vec->allocator->free(vec->allocator->ctx, vec->data);
     memset(vec, 0, sizeof(struct qds_vec));
 }
@@ -96,7 +95,7 @@ void qds_vec_shrink_to_fit(struct qds_vec *vec)
     buf = vec->allocator->realloc(vec->allocator->ctx, vec->data,
                                   vec->len * vec->elem_size);
 
-    if (buf == NULL) /* if failed keep the original capacity */
+    if (buf == NULL) /* best effort, if failed keep original data */
         return;
 
     vec->data = buf;
@@ -144,6 +143,7 @@ int qds_vec_insert_range(struct qds_vec *vec, size_t idx, const void *data,
             (vec->len - idx) * vec->elem_size);
     memcpy(qds_vec_at(vec, idx), data, n * vec->elem_size);
     vec->len += n;
+
     return 0;
 }
 
@@ -174,6 +174,7 @@ int qds_vec_push(struct qds_vec *vec, const void *data)
 
     memcpy(qds_vec_at(vec, vec->len), data, vec->elem_size);
     vec->len++;
+
     return 0;
 }
 
@@ -191,6 +192,7 @@ int qds_vec_push_range(struct qds_vec *vec, const void *data, size_t n)
 
     memcpy(qds_vec_at(vec, vec->len), data, n * vec->elem_size);
     vec->len += n;
+
     return 0;
 }
 
@@ -198,9 +200,11 @@ int qds_vec_pop(struct qds_vec *vec, void *store)
 {
     if (vec->len == 0)
         return -ENOENT;
+
     if (store)
         memcpy(store, qds_vec_back(vec), vec->elem_size);
     vec->len--;
+
     return 0;
 }
 

@@ -29,6 +29,8 @@ def header_symbols():
         text = re.sub(r"//[^\n]*", "", text)
         for pat in HDR_PATTERNS:
             for name in pat.findall(text):
+                if name.startswith("qds__"):  # internal helper
+                    continue
                 syms.setdefault(name, os.path.relpath(path, ROOT))
     return syms
 

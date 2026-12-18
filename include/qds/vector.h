@@ -38,8 +38,7 @@ struct qds_vec {
 #define qds_vec_elem_size(vec) ((vec)->elem_size)
 #define qds_vec_allocator(vec) ((vec)->allocator)
 #define qds_vec_empty(vec) ((vec)->len == 0)
-#define qds_vec_at(vec, idx)                                                   \
-    ((void *)(((unsigned char *)(vec)->data + (idx) * (vec)->elem_size)))
+#define qds_vec_at(vec, idx) QDS_AT((vec)->data, (idx), (vec)->elem_size)
 #define qds_vec_front(vec) qds_vec_at(vec, 0)
 #define qds_vec_back(vec) qds_vec_at(vec, (vec)->len - 1)
 #define qds_vec_data(vec) ((vec)->data)

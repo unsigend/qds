@@ -23,7 +23,13 @@ int qds_stack_init(struct qds_stack *stack, size_t elem_size,
     return qds_vec_init(&stack->vec, elem_size, allocator);
 }
 
-void qds_stack_free(struct qds_stack *stack) { qds_vec_free(&stack->vec); }
+void qds_stack_free(struct qds_stack *stack)
+{
+    if (stack == NULL)
+        return;
+
+    qds_vec_free(&stack->vec);
+}
 
 int qds_stack_push(struct qds_stack *stack, const void *data)
 {

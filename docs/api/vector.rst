@@ -91,7 +91,7 @@ Lifetime
 
 .. c:function:: void qds_vec_free(struct qds_vec *vec)
 
-   Release the buffer. ``vec`` may be initialized again.
+   Release the buffer. ``vec`` may be initialized again. ``NULL`` is a no-op.
 
    **Complexity:** O(1).
 

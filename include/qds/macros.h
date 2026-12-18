@@ -18,6 +18,12 @@
 #ifndef QDS_MACROS_H
 #define QDS_MACROS_H
 
+#define QDS_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define QDS_MIN(a, b) ((a) < (b) ? (a) : (b))
+
+#define QDS_AT(buf, idx, elem_size)                                            \
+    ((void *)((unsigned char *)(buf) + (idx) * (elem_size)))
+
 #define QDS_UNUSED(x) (void)(x)
 #define QDS_API __attribute__((visibility("default")))
 

@@ -230,6 +230,9 @@ UTEST_CASE(qds_vec_free)
     struct qds_vec v;
     struct counting_alloc ca;
 
+    /* NULL: no-op. */
+    qds_vec_free(NULL);
+
     /* Never allocated. */
     counting_alloc_init(&ca);
     EXPECT_EQ_INT(qds_vec_init(&v, sizeof(int), &ca.base), 0);

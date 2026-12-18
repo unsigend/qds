@@ -21,6 +21,7 @@
 #include <qds/common.h>
 #include <qds/macros.h>
 
+#include <qds/deque.h>
 #include <qds/stack.h>
 #include <qds/vector.h>
 
