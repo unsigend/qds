@@ -589,6 +589,119 @@ UTEST_CASE(qds_deque_push_front)
     EXPECT_EQ_UINT(ca.live, 0);
 }
 
+UTEST_CASE(qds_deque_push_back_range)
+{
+    struct qds_deque d;
+    struct counting_alloc ca;
+    struct snapshot s;
+    int src[40];
+
+    for (int i = 0; i < 40; i++)
+        src[i] = 100 + i;
+    counting_alloc_init(&ca);
+    EXPECT_EQ_INT(qds_deque_init(&d, sizeof(int), &ca.base), 0);
+
+    /* n == 0: no-op, data may be NULL. */
+    EXPECT_EQ_INT(qds_deque_push_back_range(&d, NULL, 0), 0);
+    EXPECT_TRUE(qds_deque_empty(&d));
+    EXPECT_EQ_UINT(ca.calls, 0);
+
+    /* Into empty: order kept, data[n - 1] is the back. */
+    EXPECT_EQ_INT(qds_deque_push_back_range(&d, src, 5), 0);
+    EXPECT_TRUE(deque_eq(&d, src, 5));
+    EXPECT_EQ_INT(*(int *)qds_deque_back(&d), src[4]);
+    qds_deque_free(&d);
+
+    /* Every offset and a spread of n, wrapping and growing, against the
+     * model. */
+    static const size_t ns[] = {1, 2, 5, 6, 7, 20, 40};
+    for (size_t k = 0; k < sizeof(ns) / sizeof(ns[0]); k++) {
+        for (size_t off = 0; off < 16; off++) {
+            struct model m = {0};
+            for (int i = 0; i < 10; i++)
+                m.a[m.len++] = i;
+            EXPECT_EQ_INT(qds_deque_init(&d, sizeof(int), &ca.base), 0);
+            EXPECT_TRUE(make_wrapped(&d, 16, off, 10));
+            EXPECT_EQ_INT(qds_deque_push_back_range(&d, src, ns[k]), 0);
+            model_insert(&m, m.len, src, ns[k]);
+            EXPECT_TRUE(deque_eq(&d, m.a, m.len));
+            EXPECT_TRUE(is_pow2_or_zero(qds_deque_cap(&d)));
+            EXPECT_GE_UINT(qds_deque_cap(&d), m.len);
+            qds_deque_free(&d);
+        }
+    }
+
+    /* Allocation failure: unchanged. */
+    EXPECT_EQ_INT(qds_deque_init(&d, sizeof(int), &ca.base), 0);
+    EXPECT_TRUE(make_wrapped(&d, 16, 13, 10));
+    EXPECT_TRUE(snap_take(&s, &d));
+    ca.fail = true;
+    EXPECT_EQ_INT(qds_deque_push_back_range(&d, src, 7), -ENOMEM);
+    EXPECT_EQ_INT(qds_deque_push_back_range(&d, src, 40), -ENOMEM);
+    ca.fail = false;
+    EXPECT_TRUE(snap_same(&s, &d));
+    qds_deque_free(&d);
+    EXPECT_EQ_UINT(ca.live, 0);
+}
+
+UTEST_CASE(qds_deque_push_front_range)
+{
+    struct qds_deque d;
+    struct counting_alloc ca;
+    struct snapshot s;
+    int src[40];
+
+    for (int i = 0; i < 40; i++)
+        src[i] = 100 + i;
+    counting_alloc_init(&ca);
+    EXPECT_EQ_INT(qds_deque_init(&d, sizeof(int), &ca.base), 0);
+
+    /* n == 0: no-op, data may be NULL. */
+    EXPECT_EQ_INT(qds_deque_push_front_range(&d, NULL, 0), 0);
+    EXPECT_TRUE(qds_deque_empty(&d));
+    EXPECT_EQ_UINT(ca.calls, 0);
+
+    /* Order kept (not reversed): data[0] is the front. */
+    EXPECT_EQ_INT(qds_deque_push_front_range(&d, src, 5), 0);
+    EXPECT_TRUE(deque_eq(&d, src, 5));
+    EXPECT_EQ_INT(qds_deque_push_front_range(&d, src + 10, 2), 0);
+    EXPECT_TRUE(
+        deque_eq(&d, (int[]){110, 111, 100, 101, 102, 103, 104}, 7));
+    EXPECT_EQ_INT(*(int *)qds_deque_front(&d), src[10]);
+    qds_deque_free(&d);
+
+    /* Every offset and a spread of n, wrapping and growing, against the
+     * model. */
+    static const size_t ns[] = {1, 2, 5, 6, 7, 20, 40};
+    for (size_t k = 0; k < sizeof(ns) / sizeof(ns[0]); k++) {
+        for (size_t off = 0; off < 16; off++) {
+            struct model m = {0};
+            for (int i = 0; i < 10; i++)
+                m.a[m.len++] = i;
+            EXPECT_EQ_INT(qds_deque_init(&d, sizeof(int), &ca.base), 0);
+            EXPECT_TRUE(make_wrapped(&d, 16, off, 10));
+            EXPECT_EQ_INT(qds_deque_push_front_range(&d, src, ns[k]), 0);
+            model_insert(&m, 0, src, ns[k]);
+            EXPECT_TRUE(deque_eq(&d, m.a, m.len));
+            EXPECT_TRUE(is_pow2_or_zero(qds_deque_cap(&d)));
+            EXPECT_GE_UINT(qds_deque_cap(&d), m.len);
+            qds_deque_free(&d);
+        }
+    }
+
+    /* Allocation failure: unchanged. */
+    EXPECT_EQ_INT(qds_deque_init(&d, sizeof(int), &ca.base), 0);
+    EXPECT_TRUE(make_wrapped(&d, 16, 13, 10));
+    EXPECT_TRUE(snap_take(&s, &d));
+    ca.fail = true;
+    EXPECT_EQ_INT(qds_deque_push_front_range(&d, src, 7), -ENOMEM);
+    EXPECT_EQ_INT(qds_deque_push_front_range(&d, src, 40), -ENOMEM);
+    ca.fail = false;
+    EXPECT_TRUE(snap_same(&s, &d));
+    qds_deque_free(&d);
+    EXPECT_EQ_UINT(ca.live, 0);
+}
+
 UTEST_CASE(qds_deque_pop_back)
 {
     struct qds_deque d;
@@ -1090,7 +1203,7 @@ UTEST_CASE(random_ops)
 
     for (int step = 0; step < 20000 && m->len + 8 < MODEL_MAX; step++) {
         x = (int)(rng() % 100000);
-        switch (rng() % 8) {
+        switch (rng() % 10) {
         case 0:
             EXPECT_EQ_INT(qds_deque_push_back(&d, &x), 0);
             model_insert(m, m->len, &x, 1);
@@ -1141,6 +1254,20 @@ UTEST_CASE(random_ops)
             if (rng() % 16 == 0)
                 qds_deque_shrink_to_fit(&d);
             break;
+        case 8:
+        case 9: {
+            size_t n = rng() % 8;
+            for (size_t i = 0; i < n; i++)
+                src[i] = x + (int)i;
+            if (rng() % 2) {
+                EXPECT_EQ_INT(qds_deque_push_back_range(&d, src, n), 0);
+                model_insert(m, m->len, src, n);
+            } else {
+                EXPECT_EQ_INT(qds_deque_push_front_range(&d, src, n), 0);
+                model_insert(m, 0, src, n);
+            }
+            break;
+        }
         }
         if (!deque_eq(&d, m->a, m->len) ||
             !is_pow2_or_zero(qds_deque_cap(&d)) ||
@@ -1168,6 +1295,8 @@ UTEST_SUITE(deque)
     UTEST_RUNCASE(qds_deque_clear);
     UTEST_RUNCASE(qds_deque_push_back);
     UTEST_RUNCASE(qds_deque_push_front);
+    UTEST_RUNCASE(qds_deque_push_back_range);
+    UTEST_RUNCASE(qds_deque_push_front_range);
     UTEST_RUNCASE(qds_deque_pop_back);
     UTEST_RUNCASE(qds_deque_pop_front);
     UTEST_RUNCASE(qds_deque_insert);

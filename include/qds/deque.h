@@ -60,8 +60,12 @@ QDS_API extern int qds_deque_del(struct qds_deque *deque, size_t idx,
                                  void *store);
 QDS_API extern int qds_deque_push_back(struct qds_deque *deque,
                                        const void *data);
+QDS_API extern int qds_deque_push_back_range(struct qds_deque *deque,
+                                             const void *data, size_t n);
 QDS_API extern int qds_deque_push_front(struct qds_deque *deque,
                                         const void *data);
+QDS_API extern int qds_deque_push_front_range(struct qds_deque *deque,
+                                              const void *data, size_t n);
 QDS_API extern int qds_deque_pop_back(struct qds_deque *deque, void *store);
 QDS_API extern int qds_deque_pop_front(struct qds_deque *deque, void *store);
 QDS_API extern void qds_deque_sort(struct qds_deque *deque,

@@ -31,12 +31,12 @@
  * 3. Wrapped:    [x x . . . . x x] head + len > cap
  */
 
-static inline int is_wrapped(const struct qds_deque *deque)
+static inline int wrapped_layout(const struct qds_deque *deque)
 {
     return deque->head + deque->len > deque->cap;
 }
 
-static inline int is_flat(const struct qds_deque *deque)
+static inline int flat_layout(const struct qds_deque *deque)
 {
     return deque->head == 0;
 }
@@ -46,7 +46,8 @@ static inline size_t round_up_to_pow2(size_t n)
     if (n <= 1)
         return 1;
 
-    return 1ULL << (sizeof(size_t) * CHAR_BIT - __builtin_clzll(n - 1));
+    return 1ULL << (sizeof(unsigned long long) * CHAR_BIT -
+                    __builtin_clzll(n - 1));
 }
 
 static inline void head_forward(struct qds_deque *deque, size_t steps)
@@ -64,12 +65,23 @@ static inline void head_backward(struct qds_deque *deque, size_t steps)
 static inline void shift_right(struct qds_deque *deque, size_t idx, size_t n,
                                size_t step)
 {
+    size_t pidx;
+
     if (n == 0 || step == 0)
         return;
 
-    for (size_t i = idx + n; i-- > idx;)
-        memcpy(qds_deque_at(deque, i + step), qds_deque_at(deque, i),
-               deque->elem_size);
+    pidx = (deque->head + idx) & (deque->cap - 1);
+    if (pidx + n + step <= deque->cap) {
+        memmove(QDS_AT(deque->data, pidx + step, deque->elem_size),
+                QDS_AT(deque->data, pidx, deque->elem_size),
+                n * deque->elem_size);
+        return;
+    }
+
+    for (size_t i = n; i > 0; --i) {
+        memcpy(qds_deque_at(deque, idx + i + step - 1),
+               qds_deque_at(deque, idx + i - 1), deque->elem_size);
+    }
 }
 
 /* Shift the elements range from [idx, idx + n) to the left side from low to
@@ -77,20 +89,46 @@ static inline void shift_right(struct qds_deque *deque, size_t idx, size_t n,
 static inline void shift_left(struct qds_deque *deque, size_t idx, size_t n,
                               size_t step)
 {
+    size_t pidx;
+
     if (n == 0 || step == 0)
         return;
 
-    for (size_t i = idx; i < idx + n; ++i)
-        memcpy(qds_deque_at(deque, i - step), qds_deque_at(deque, i),
-               deque->elem_size);
+    pidx = (deque->head + idx) & (deque->cap - 1);
+    if (pidx >= step && pidx + n <= deque->cap) {
+        memmove(QDS_AT(deque->data, pidx - step, deque->elem_size),
+                QDS_AT(deque->data, pidx, deque->elem_size),
+                n * deque->elem_size);
+        return;
+    }
+
+    for (size_t i = 0; i < n; ++i)
+        memcpy(qds_deque_at(deque, idx + i - step),
+               qds_deque_at(deque, idx + i), deque->elem_size);
+}
+
+/* Copy n elements from data to the deque at index idx. May wrap once. */
+static inline void copy_in(struct qds_deque *deque, size_t idx,
+                           const void *data, size_t n)
+{
+    size_t pidx = (deque->head + idx) & (deque->cap - 1);
+    size_t first_len = QDS_MIN(n, deque->cap - pidx);
+    size_t second_len = n - first_len;
+
+    memcpy(QDS_AT(deque->data, pidx, deque->elem_size), data,
+           first_len * deque->elem_size);
+
+    if (second_len)
+        memcpy(deque->data, QDS_AT(data, first_len, deque->elem_size),
+               second_len * deque->elem_size);
 }
 
 static void flatten(struct qds_deque *deque)
 {
-    if (is_flat(deque)) /* already flat */
+    if (flat_layout(deque)) /* already flat */
         return;
 
-    if (is_wrapped(deque)) /* wrapped */
+    if (wrapped_layout(deque)) /* wrapped */
     {
         size_t head_len = deque->cap - deque->head;
 
@@ -149,7 +187,8 @@ int qds_deque_reserve(struct qds_deque *deque, size_t cap)
 
     /* Growing the flat or offset deque layout is plain reallocation. But a
      * wrapped deque needs move elements to keep the logical layout. */
-    if (is_wrapped(deque)) {
+
+    if (wrapped_layout(deque)) {
         size_t head_len, tail_len;
 
         head_len = deque->cap - deque->head;
@@ -270,11 +309,7 @@ int qds_deque_insert_range(struct qds_deque *deque, size_t idx,
     } else /* shift back side to right to make space */
         shift_right(deque, idx, back_len, n);
 
-    /* The range of elements may wrap as well so can't use memcpy directly. */
-    for (size_t i = 0; i < n; ++i)
-        memcpy(qds_deque_at(deque, idx + i), QDS_AT(data, i, deque->elem_size),
-               deque->elem_size);
-
+    copy_in(deque, idx, data, n);
     deque->len += n;
 
     return 0;
@@ -322,6 +357,12 @@ int qds_deque_push_back(struct qds_deque *deque, const void *data)
     return 0;
 }
 
+int qds_deque_push_back_range(struct qds_deque *deque, const void *data,
+                              size_t n)
+{
+    return qds_deque_insert_range(deque, deque->len, data, n);
+}
+
 int qds_deque_push_front(struct qds_deque *deque, const void *data)
 {
     int err;
@@ -336,6 +377,12 @@ int qds_deque_push_front(struct qds_deque *deque, const void *data)
     deque->len++;
 
     return 0;
+}
+
+int qds_deque_push_front_range(struct qds_deque *deque, const void *data,
+                               size_t n)
+{
+    return qds_deque_insert_range(deque, 0, data, n);
 }
 
 int qds_deque_pop_back(struct qds_deque *deque, void *store)
@@ -371,7 +418,8 @@ void qds_deque_sort(struct qds_deque *deque,
     if (deque->len == 0)
         return;
 
-    flatten(deque);
+    if (wrapped_layout(deque))
+        flatten(deque);
 
     qsort(qds_deque_at(deque, 0), deque->len, deque->elem_size, cmp);
 }

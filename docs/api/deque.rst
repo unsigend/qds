@@ -161,6 +161,15 @@ Modifiers
 
    **Complexity:** amortized O(1).
 
+.. c:function:: int qds_deque_push_back_range(struct qds_deque *deque, const void *data, size_t n)
+
+   Append ``n`` elements from ``data``, in order: ``data[n - 1]`` ends at the back.
+   If ``n`` is 0, does nothing and ``data`` may be ``NULL``.
+
+   **Returns:** 0, or ``-ENOMEM`` (deque unchanged).
+
+   **Complexity:** amortized O(n).
+
 .. c:function:: int qds_deque_push_front(struct qds_deque *deque, const void *data)
 
    Prepend a copy of ``data``.
@@ -168,6 +177,16 @@ Modifiers
    **Returns:** 0, or ``-ENOMEM`` (deque unchanged).
 
    **Complexity:** amortized O(1).
+
+.. c:function:: int qds_deque_push_front_range(struct qds_deque *deque, const void *data, size_t n)
+
+   Prepend ``n`` elements from ``data``, in order (not reversed):
+   ``data[0]`` ends at the front. If ``n`` is 0, does nothing and ``data``
+   may be ``NULL``.
+
+   **Returns:** 0, or ``-ENOMEM`` (deque unchanged).
+
+   **Complexity:** amortized O(n).
 
 .. c:function:: int qds_deque_pop_back(struct qds_deque *deque, void *store)
 
@@ -193,9 +212,10 @@ Operations
 .. c:function:: void qds_deque_sort(struct qds_deque *deque, int (*cmp)(const void *, const void *))
 
    Sort elements in place by ``cmp`` (as ``qsort``). Not stable.
-   Elements are first rotated to be contiguous. No-op on an empty deque.
+   If the elements wrap around the buffer end, they are first rotated to be
+   contiguous. No-op on an empty deque.
 
-   **Complexity:** O(n log n) typical, plus O(n) to rotate.
+   **Complexity:** O(n log n) typical, plus O(cap) to rotate if wrapped.
 
 Example
 -------
