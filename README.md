@@ -42,6 +42,7 @@ consistent API.
 | [vector](https://unsigend.github.io/qds/api/vector.html) | `<qds/vector.h>` | Dynamic array |
 | [stack](https://unsigend.github.io/qds/api/stack.html) | `<qds/stack.h>` | LIFO adapter over vector |
 | [deque](https://unsigend.github.io/qds/api/deque.html) | `<qds/deque.h>` | Double-ended queue (ring buffer) |
+| [queue](https://unsigend.github.io/qds/api/queue.html) | `<qds/queue.h>` | FIFO adapter over deque |
 
 ## Build
 

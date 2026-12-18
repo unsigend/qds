@@ -16,6 +16,7 @@ Version |release| · `Source on GitHub <https://github.com/unsigend/qds>`_
    api/vector
    api/stack
    api/deque
+   api/queue
 
 Features
 --------
@@ -50,6 +51,9 @@ Modules
    * - :doc:`deque <api/deque>`
      - ``<qds/deque.h>``
      - Double-ended queue (ring buffer)
+   * - :doc:`queue <api/queue>`
+     - ``<qds/queue.h>``
+     - FIFO adapter over deque
 
 Build
 -----
