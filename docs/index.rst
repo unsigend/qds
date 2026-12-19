@@ -1,9 +1,7 @@
 qds
 ===
 
-A minimal, modern data structure library in C.
-
-qds is a collection of data structures in plain C17, built around a small,
+A minimal data structure library in plain C17, built around a small,
 consistent API.
 
 Version |release| · `Source on GitHub <https://github.com/unsigend/qds>`_
@@ -138,7 +136,7 @@ Conventions
 
 - Failing functions return ``0`` or a negative errno: ``-ENOMEM``,
   ``-EINVAL``, ``-ENOENT``, ``-ERANGE``.
-- The caller owns the container struct; ``init`` and ``free`` manage its
+- The caller owns the container struct. ``init`` and ``free`` manage its
   memory.
 - Unchecked accessors have preconditions. Violating them is undefined behavior.
 - Containers are not thread-safe unless documented otherwise.

@@ -16,29 +16,28 @@ Element ownership is set by two callbacks given to :c:func:`qds_list_init`:
   ``pop`` without ``store``, ``clear``, ``free``). If ``NULL``, elements are
   never freed by the list.
 
-``del`` and ``pop`` with a non-``NULL`` ``store`` hand the element to the
-caller: ``free`` is not called.
+Notes:
 
-Node memory comes from the allocator. Node pointers stay valid until their
-node is removed; no operation (sort, merge and reverse included) moves or
-invalidates other nodes.
-
-The list points into itself: a :c:struct:`qds_list` must not be copied or moved
-after :c:func:`qds_list_init`. Undefined behavior.
-
-With ``dup`` unset, inserting a pointer the list already owns is undefined
-behavior (it would be freed twice).
+- ``del`` and ``pop`` with a non-``NULL`` ``store`` hand the element to the
+  caller: ``free`` is not called.
+- Node memory comes from the allocator. Node pointers stay valid until their
+  node is removed. No operation (sort, merge and reverse included) moves or
+  invalidates other nodes.
+- The list points into itself. Copying or moving a :c:struct:`qds_list` after
+  :c:func:`qds_list_init` is undefined behavior.
+- With ``dup`` unset, inserting a pointer the list already owns is undefined
+  behavior (it would be freed twice).
 
 Types
 -----
 
 .. c:struct:: qds_list_node
 
-   List node. Fields are private; use the accessors.
+   List node. Fields are private. Use the accessors.
 
 .. c:struct:: qds_list
 
-   List handle. Allocated by the caller. Fields are private; use the accessors.
+   List handle. Allocated by the caller. Fields are private. Use the accessors.
 
 Accessors
 ---------
@@ -78,7 +77,7 @@ Unchecked macros. Each may evaluate its arguments more than once.
 Iteration
 ---------
 
-Unchecked macros. Positions are node pointers; the end position is the
+Unchecked macros. Positions are node pointers. The end position is the
 sentinel. The list is circular: ``next`` of the last node and ``prev`` of the
 first node is the end.
 
@@ -163,7 +162,7 @@ Modifiers
 .. c:function:: void qds_list_del(struct qds_list *list, struct qds_list_node *node, void **store)
 
    Remove ``node``. If ``store`` is not ``NULL``, the element is written to
-   ``*store`` and owned by the caller; otherwise ``free`` is called on it.
+   ``*store`` and owned by the caller. Otherwise ``free`` is called on it.
    ``node`` must be a node of ``list``, not the end.
 
    **Complexity:** O(1).
@@ -215,7 +214,7 @@ Operations
 .. c:function:: void qds_list_merge(struct qds_list *list, struct qds_list *other, int (*cmp)(const void *, const void *))
 
    Move every node of ``other`` into ``list``, both sorted by ``cmp``. The
-   result is sorted; on equal elements, those from ``list`` come first.
+   result is sorted. On equal elements, those from ``list`` come first.
    ``other`` is left empty. No-op if ``list == other``. Nodes are relinked,
    not copied: no allocation, no ``dup`` or ``free`` calls, and node pointers
    from ``other`` stay valid, now in ``list``.

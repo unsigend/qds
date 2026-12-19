@@ -21,14 +21,14 @@ primary_domain = "c"
 highlight_language = "c"
 maximum_signature_line_length = 80
 toc_object_entries_show_parents = "hide"
+add_function_parentheses = False
 
 html_theme = "furo"
 html_title = "qds"
 html_static_path = ["_static"]
 html_css_files = [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600"
-    "&family=JetBrains+Mono:wght@400;500;600"
-    "&family=Fira+Code:wght@400;500&display=swap",
+    "https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700"
+    "&family=Fira+Code:wght@400..600&display=swap",
     "qds.css",
 ]
 html_show_sphinx = False
@@ -37,7 +37,7 @@ html_show_sourcelink = False
 pygments_style = "friendly"
 pygments_dark_style = "github-dark"
 
-_mono = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace'
+_mono = '"Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace'
 _sans = 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif'
 
 _github = "https://github.com/unsigend/qds"
@@ -74,12 +74,16 @@ html_theme_options = {
     "light_css_variables": {
         "font-stack": _sans,
         "font-stack--monospace": _mono,
-        "font-stack--headings": _mono,
+        "font-stack--headings": _sans,
+        "color-code-background": "#f6f8fa",
+        "color-inline-code-background": "#f1f3f5",
         "color-brand-primary": "#2563eb",
         "color-brand-content": "#2563eb",
         "color-brand-visited": "#2563eb",
     },
     "dark_css_variables": {
+        "color-code-background": "#1c1f24",
+        "color-inline-code-background": "#24272d",
         "color-brand-primary": "#6b9bff",
         "color-brand-content": "#6b9bff",
         "color-brand-visited": "#6b9bff",

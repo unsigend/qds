@@ -6,15 +6,15 @@ queue
 FIFO adapter over :c:struct:`qds_deque`. Same semantics as C++ ``std::queue``.
 Elements are plain values copied in with ``memcpy``.
 
-Any call that reallocates invalidates element pointers.
-Source pointers (``data``) must not point into the queue; undefined behavior.
+- Any call that reallocates invalidates element pointers.
+- A source pointer (``data``) into the queue is undefined behavior.
 
 Types
 -----
 
 .. c:struct:: qds_queue
 
-   Queue handle. Allocated by the caller. Fields are private; use the accessors.
+   Queue handle. Allocated by the caller. Fields are private. Use the accessors.
 
 Accessors
 ---------
@@ -84,7 +84,7 @@ Modifiers
 
 .. c:function:: int qds_queue_push_range(struct qds_queue *queue, const void *data, size_t n)
 
-   Push ``n`` elements from ``data`` at the back, in order; ``data[0]`` is
+   Push ``n`` elements from ``data`` at the back, in order. ``data[0]`` is
    popped first. If ``n`` is 0, does nothing and ``data`` may be ``NULL``.
 
    **Returns:** 0, or ``-ENOMEM`` (queue unchanged).

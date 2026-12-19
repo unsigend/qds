@@ -9,30 +9,28 @@ Binary-safe dynamic string, after Redis ``sds``. The handle,
 text is always followed by a ``'\0'``, so the handle can be passed to any
 function that reads a C string.
 
-The string may contain ``'\0'`` bytes; its length is the stored length, not
-``strlen``. C library functions stop at the first ``'\0'``.
-:c:func:`qds_str_init`, :c:func:`qds_str_cat`, :c:func:`qds_str_cpy` and
-:c:func:`qds_str_trim` take C strings; every other function takes bytes as
-``(t, len)`` and is binary-safe. ``t`` may be ``NULL`` when ``len`` is 0.
-
-``cap`` is the number of bytes available for text, not counting the
-terminator: the buffer holds ``cap + 1`` bytes. Writing ``s[0]`` through
-``s[cap - 1]`` is allowed; call :c:func:`qds_str_set_len` or
-:c:func:`qds_str_update_len` afterwards.
-
-Functions that take ``qds_str *s`` may reallocate. On success ``*s`` is updated
-and every other copy of the old pointer is invalid. On failure ``*s`` and the
-string are unchanged.
-
-Growth: an operation allocates only when the new length ``L`` exceeds
-``cap``. It then sets ``cap`` to ``2 * L`` if ``L`` is below 1 MiB
-(1048576 bytes), else to ``L + 1 MiB``.
-
-A source that points into ``*s`` (``t``, a ``catfmt`` argument, or an element
-of ``v`` in :c:func:`qds_str_join`) is undefined behavior. Size overflow is not checked (undefined behavior).
-
-Memory comes from the allocator given to :c:func:`qds_str_init` or
-:c:func:`qds_str_initlen` (``alloc``, ``realloc`` and ``free`` only).
+- **Binary data:** the string may contain ``'\0'`` bytes. Its length is the
+  stored length, not ``strlen``. C library functions stop at the first ``'\0'``.
+- **C strings:** :c:func:`qds_str_init`, :c:func:`qds_str_cat`,
+  :c:func:`qds_str_cpy` and :c:func:`qds_str_trim` take C strings. Every other
+  function takes bytes as ``(t, len)`` and is binary-safe. ``t`` may be
+  ``NULL`` when ``len`` is 0.
+- **Capacity:** ``cap`` counts bytes available for text, without the
+  terminator. The buffer holds ``cap + 1`` bytes. Writing ``s[0]`` through
+  ``s[cap - 1]`` is allowed. Call :c:func:`qds_str_set_len` or
+  :c:func:`qds_str_update_len` afterwards.
+- **Reallocation:** functions that take ``qds_str *s`` may reallocate. On
+  success ``*s`` is updated and every other copy of the old pointer is
+  invalid. On failure ``*s`` and the string are unchanged.
+- **Growth:** an operation allocates only when the new length ``L`` exceeds
+  ``cap``. It then sets ``cap`` to ``2 * L`` if ``L`` is below 1 MiB
+  (1048576 bytes), else to ``L + 1 MiB``.
+- **Aliasing:** a source that points into ``*s`` (``t``, a ``catfmt``
+  argument, or an element of ``v`` in :c:func:`qds_str_join`) is undefined
+  behavior. Size overflow is not checked (undefined behavior).
+- **Allocator:** memory comes from the allocator given to
+  :c:func:`qds_str_init` or :c:func:`qds_str_initlen` (``alloc``, ``realloc``
+  and ``free`` only).
 
 Types
 -----
@@ -49,10 +47,10 @@ Types
 
 .. c:struct:: qds_str_hdr
 
-   Header stored before the text. Fields are private; use the accessors.
+   Header stored before the text. Fields are private. Use the accessors.
 
    The macro ``qds_str_hdr(s)`` (same name, no clash in C) returns the
-   header of ``s`` as ``struct qds_str_hdr *``. Unchecked; O(1).
+   header of ``s`` as ``struct qds_str_hdr *``. Unchecked, O(1).
 
 Accessors
 ---------
@@ -131,7 +129,7 @@ Capacity
 
 .. c:function:: int qds_str_reserve(qds_str *s, size_t cap)
 
-   Grow capacity to at least ``cap`` bytes. Never shrinks; no allocation if
+   Grow capacity to at least ``cap`` bytes. Never shrinks. Does not allocate if
    ``cap`` is not above the current capacity.
 
    **Returns:** 0, or ``-ENOMEM``.
@@ -140,7 +138,7 @@ Capacity
 
 .. c:function:: void qds_str_shrink_to_fit(qds_str *s)
 
-   Request capacity be reduced to the length. Non-binding; unchanged on
+   Request capacity be reduced to the length. Non-binding. Unchanged on
    failure.
 
    **Complexity:** O(n).
@@ -199,7 +197,7 @@ source.
 .. c:function:: int qds_str_catvfmt(qds_str *s, const char *fmt, va_list ap)
 
    :c:func:`qds_str_catfmt` with a ``va_list``, as ``vprintf``. ``ap`` is
-   indeterminate afterwards; the caller still calls ``va_end``.
+   indeterminate afterwards. The caller still calls ``va_end``.
 
    **Returns:** 0, ``-ENOMEM``, or ``-EINVAL`` if formatting fails.
 
@@ -234,7 +232,7 @@ source.
 .. c:function:: int qds_str_erase(qds_str s, size_t pos, size_t n)
 
    Remove the bytes ``[pos, pos + n)``. ``n`` is clamped to
-   ``length - pos``. Never allocates; capacity is kept.
+   ``length - pos``. Never allocates. Capacity is kept.
 
    **Returns:** 0, or ``-ERANGE`` if ``pos > length`` (string unchanged).
 
@@ -252,8 +250,8 @@ source.
 
 .. c:function:: int qds_str_resize(qds_str *s, size_t len, char fill)
 
-   Set the length to ``len``. When growing, new bytes are set to ``fill``;
-   when shrinking, the tail is dropped and capacity is kept.
+   Set the length to ``len``. When growing, new bytes are set to ``fill``.
+   When shrinking, the tail is dropped and capacity is kept.
 
    **Returns:** 0, or ``-ENOMEM``.
 
@@ -279,7 +277,7 @@ source.
 .. c:function:: void qds_str_tolower(qds_str s)
 
    Convert ASCII ``A``-``Z`` to lowercase, in place. Other bytes are
-   unchanged; the locale is not used.
+   unchanged. The locale is not used.
 
    **Complexity:** O(n).
 
@@ -295,7 +293,7 @@ Operations
 
 .. c:function:: int qds_str_cmp(const qds_str a, const qds_str b)
 
-   Compare ``a`` and ``b`` bytewise as ``unsigned char`` (``memcmp``); if one
+   Compare ``a`` and ``b`` bytewise as ``unsigned char`` (``memcmp``). If one
    is a prefix of the other, the shorter is smaller.
 
    **Returns:** <0, 0 or >0.
@@ -310,8 +308,8 @@ In this section ``n`` is the length of ``s``.
 .. c:macro:: QDS_STR_NPOS
 
    ``SIZE_MAX``. Returned by :c:func:`qds_str_find` and
-   :c:func:`qds_str_rfind` when there is no match; as ``pos`` to
-   :c:func:`qds_str_rfind`, means the end.
+   :c:func:`qds_str_rfind` when there is no match. As ``pos`` to
+   :c:func:`qds_str_rfind`, it means the end.
 
 .. c:function:: bool qds_str_starts_with(const qds_str s, const void *t, size_t len)
 
@@ -356,10 +354,10 @@ Split and join
    Split ``s`` at every occurrence of the ``len`` bytes at ``sep``, left to
    right, without overlap. Each piece is appended to ``out`` as a new
    :c:type:`qds_str` with the allocator of ``s``. ``out`` must be an
-   initialized :c:struct:`qds_vec` with element size ``sizeof(qds_str)``;
-   its existing elements are kept.
+   initialized :c:struct:`qds_vec` with element size ``sizeof(qds_str)``.
+   Its existing elements are kept.
 
-   ``k`` separators give ``k + 1`` pieces; empty pieces are kept (``",a,"``
+   ``k`` separators give ``k + 1`` pieces. Empty pieces are kept (``",a,"``
    gives ``""``, ``"a"``, ``""``). An empty ``s`` gives no pieces. ``s`` is
    unchanged.
 

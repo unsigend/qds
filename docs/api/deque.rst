@@ -7,21 +7,20 @@ Double-ended queue of fixed-size elements, stored in a ring buffer.
 Same semantics as C++ ``std::deque``. Elements are plain values copied in
 with ``memcpy``. Capacity is 0 or a power of two and grows by 2x.
 
-Storage is not contiguous: there is no ``data`` accessor.
-Source pointers (``data``) must not point into the deque; undefined behavior.
-
-Calls that reallocate invalidate all element pointers. ``insert``,
-``insert_range``, ``del`` and ``sort`` move elements; pointers into the deque
-no longer refer to the same values.
-The byte size (``capacity * elem_size``) must not exceed ``SIZE_MAX``;
-overflow is undefined behavior and not checked.
+- Storage is not contiguous: there is no ``data`` accessor.
+- Calls that reallocate invalidate all element pointers.
+- ``insert``, ``insert_range``, ``del`` and ``sort`` move elements. Pointers
+  into the deque no longer refer to the same values.
+- A source pointer (``data``) into the deque is undefined behavior.
+- The byte size (``capacity * elem_size``) must not exceed ``SIZE_MAX``.
+  Overflow is undefined behavior and not checked.
 
 Types
 -----
 
 .. c:struct:: qds_deque
 
-   Deque handle. Allocated by the caller. Fields are private; use the accessors.
+   Deque handle. Allocated by the caller. Fields are private. Use the accessors.
 
 Accessors
 ---------
@@ -110,7 +109,7 @@ Capacity
 .. c:function:: void qds_deque_shrink_to_fit(struct qds_deque *deque)
 
    Request capacity be reduced to the smallest power of two not below size.
-   Non-binding. Elements may be moved even if it fails; their order is kept.
+   Non-binding. Elements may be moved even if it fails, but their order is kept.
 
    **Complexity:** O(size).
 
@@ -146,7 +145,7 @@ Modifiers
 .. c:function:: int qds_deque_del(struct qds_deque *deque, size_t idx, void *store)
 
    Remove element ``idx`` and copy it to ``store``. ``store`` may be ``NULL``
-   to discard it. Shifts the shorter side; order is kept.
+   to discard it. Shifts the shorter side, in order.
 
    **Returns:** 0, ``-ENOENT`` if empty, or ``-ERANGE`` if ``idx >= size``
    (``store`` untouched on error).

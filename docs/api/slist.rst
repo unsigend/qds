@@ -17,30 +17,29 @@ Element ownership is set by two callbacks given to :c:func:`qds_slist_init`:
   and ``pop_front`` without ``store``, ``del_if``, ``clear``, ``free``).
   If ``NULL``, elements are never freed by the list.
 
-``del_after`` and ``pop_front`` with a non-``NULL`` ``store`` hand the element
-to the caller: ``free`` is not called.
+Notes:
 
-Node memory comes from the allocator. Node pointers stay valid until their
-node is removed; no operation (sort, merge and reverse included) moves or
-invalidates other nodes.
-
-No node points back into :c:struct:`qds_slist`, so it may be moved with
-``memcpy``; a held :c:macro:`qds_slist_before_begin` pointer then refers to
-the old location.
-
-With ``dup`` unset, inserting a pointer the list already owns is undefined
-behavior (it would be freed twice).
+- ``del_after`` and ``pop_front`` with a non-``NULL`` ``store`` hand the
+  element to the caller: ``free`` is not called.
+- Node memory comes from the allocator. Node pointers stay valid until their
+  node is removed. No operation (sort, merge and reverse included) moves or
+  invalidates other nodes.
+- No node points back into :c:struct:`qds_slist`, so it may be moved with
+  ``memcpy``. A held :c:macro:`qds_slist_before_begin` pointer then refers to
+  the old location.
+- With ``dup`` unset, inserting a pointer the list already owns is undefined
+  behavior (it would be freed twice).
 
 Types
 -----
 
 .. c:struct:: qds_slist_node
 
-   List node. Fields are private; use the accessors.
+   List node. Fields are private. Use the accessors.
 
 .. c:struct:: qds_slist
 
-   List handle. Allocated by the caller. Fields are private; use the accessors.
+   List handle. Allocated by the caller. Fields are private. Use the accessors.
 
 Accessors
 ---------
@@ -74,7 +73,7 @@ Unchecked macros. Each may evaluate its arguments more than once.
 Iteration
 ---------
 
-Unchecked macros. Positions are node pointers; the end is ``NULL``.
+Unchecked macros. Positions are node pointers. The end is ``NULL``.
 
 .. c:macro:: qds_slist_before_begin(slist)
 
@@ -151,7 +150,7 @@ Modifiers
 .. c:function:: int qds_slist_del_after(struct qds_slist *slist, struct qds_slist_node *pos, void **store)
 
    Remove the node after ``pos``. If ``store`` is not ``NULL``, the element is
-   written to ``*store`` and owned by the caller; otherwise ``free`` is called
+   written to ``*store`` and owned by the caller. Otherwise ``free`` is called
    on it. ``pos`` is a node of ``slist`` or ``qds_slist_before_begin(slist)``.
 
    **Returns:** 0, or ``-ENOENT`` if ``pos`` is the last node or the list is
@@ -201,7 +200,7 @@ Operations
 .. c:function:: void qds_slist_merge(struct qds_slist *slist, struct qds_slist *other, int (*cmp)(const void *, const void *))
 
    Move every node of ``other`` into ``slist``, both sorted by ``cmp``. The
-   result is sorted; on equal elements, those from ``slist`` come first.
+   result is sorted. On equal elements, those from ``slist`` come first.
    ``other`` is left empty. No-op if ``slist == other``. Nodes are relinked,
    not copied: no allocation, no ``dup`` or ``free`` calls, and node pointers
    from ``other`` stay valid, now in ``slist``.

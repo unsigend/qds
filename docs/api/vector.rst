@@ -6,17 +6,17 @@ vector
 Dynamic array of fixed-size elements. Same semantics as C++ ``std::vector``.
 Elements are plain values copied in with ``memcpy``. Capacity grows by 2x.
 
-Any call that reallocates invalidates element pointers.
-Source pointers (``data``) must not point into the vector; undefined behavior.
-The byte size (``capacity * elem_size``) must not exceed ``SIZE_MAX``;
-overflow is undefined behavior and not checked.
+- Any call that reallocates invalidates element pointers.
+- A source pointer (``data``) into the vector is undefined behavior.
+- The byte size (``capacity * elem_size``) must not exceed ``SIZE_MAX``.
+  Overflow is undefined behavior and not checked.
 
 Types
 -----
 
 .. c:struct:: qds_vec
 
-   Vector handle. Allocated by the caller. Fields are private; use the accessors.
+   Vector handle. Allocated by the caller. Fields are private. Use the accessors.
 
 Accessors
 ---------
@@ -108,7 +108,7 @@ Capacity
 
 .. c:function:: void qds_vec_shrink_to_fit(struct qds_vec *vec)
 
-   Request capacity be reduced to size. Non-binding; unchanged on failure.
+   Request capacity be reduced to size. Non-binding. Unchanged on failure.
 
    **Complexity:** O(size).
 
@@ -141,7 +141,7 @@ Modifiers
 .. c:function:: int qds_vec_del(struct qds_vec *vec, size_t idx, void *store)
 
    Remove element ``idx`` and copy it to ``store``. ``store`` may be ``NULL``
-   to discard it. Later elements shift down; order is kept.
+   to discard it. Later elements shift down, in order.
 
    **Returns:** 0, ``-ENOENT`` if empty, or ``-ERANGE`` if ``idx >= size``
    (``store`` untouched on error).

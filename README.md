@@ -3,7 +3,8 @@
 </p>
 
 <p align="center">
-  A minimal, modern data structure library in C.
+  A minimal data structure library in plain C17, built around a small,
+  consistent API.
 </p>
 
 <p align="center">
@@ -21,9 +22,6 @@
 </p>
 
 ---
-
-qds is a collection of data structures in plain C17, built around a small,
-consistent API.
 
 ## Features
 
@@ -92,7 +90,7 @@ make DEBUG=1 test         # with ASan and UBSan
 ## Conventions
 
 - Failing functions return `0` or a negative errno: `-ENOMEM`, `-EINVAL`, `-ENOENT`, `-ERANGE`.
-- The caller owns the container struct; `init` and `free` manage its memory.
+- The caller owns the container struct. `init` and `free` manage its memory.
 - Unchecked accessors have preconditions. Violating them is undefined behavior.
 - Containers are not thread-safe unless documented otherwise.
 

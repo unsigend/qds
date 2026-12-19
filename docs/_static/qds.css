@@ -1,59 +1,91 @@
-/* qds docs: minimal overrides on Furo. */
+/* qds docs: minimal overrides on Furo. Inter for text, Fira Code for code. */
 
 body {
-    font-feature-settings: "cv11", "ss01";
+    font-optical-sizing: auto;
+    font-feature-settings: "cv05";
     -webkit-font-smoothing: antialiased;
 }
 
-/* Headings: smaller, monospace. */
-.content h1 { font-size: 1.9rem;  font-weight: 600; letter-spacing: -0.02em; }
-.content h2 { font-size: 1.25rem; font-weight: 600; margin-top: 2.5rem;
-              padding-bottom: 0.3rem;
-              border-bottom: 1px solid var(--color-background-border); }
-.content h3 { font-size: 1.05rem; font-weight: 600; }
+/* Fira Code everywhere: ligatures off so C operators stay literal. */
+code, pre, kbd, .sig {
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
+}
+
+/* Headings. */
+.content h1, .content h2, .content h3 {
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+.content h1 { font-size: 2rem; margin-bottom: 0.75rem; }
+.content h2 {
+    font-size: 1.3rem;
+    margin-top: 2.25rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--color-background-border);
+}
+.content h3 { font-size: 1.05rem; }
 
 .content p, .content li { line-height: 1.65; }
+.content li > p { margin: 0.2rem 0; }
 
-/* Inline code. */
-code.literal {
-    font-size: 0.82em;
-    padding: 0.1em 0.35em;
+/* Inline code: flat, borderless, tight. */
+.content code.literal {
+    font-size: 0.84em;
+    padding: 0.06em 0.2em;
     border: none;
     border-radius: 4px;
-    background: var(--color-background-secondary);
+    background: var(--color-inline-code-background);
 }
 
-/* API entries: signature as a card with an accent bar. */
+/* Cross-references: plain link-colored code, no pill. */
+.content a.reference code.literal {
+    background: none;
+    padding: 0;
+    color: var(--color-brand-content);
+}
+.content a.reference:hover code.literal { text-decoration: underline; }
+
+/* API entries: signature card with an accent bar. */
 dl.c {
-    margin: 0 0 1.6rem 0;
+    margin: 0 0 1.1rem 0;
 }
 dl.c > dt.sig {
-    font-family: var(--font-stack--monospace);
     font-size: 0.84rem;
     line-height: 1.55;
-    padding: 0.55rem 0.8rem;
-    background: var(--color-background-secondary);
+    padding: 0.4rem 0.75rem;
+    background: var(--color-code-background);
     border-left: 3px solid var(--color-brand-primary);
     border-radius: 0 6px 6px 0;
     text-indent: 0;
-    padding-left: 0.9rem;
 }
 dl.c > dt.sig .sig-name {
     color: var(--color-brand-primary);
     font-weight: 600;
 }
 dl.c > dd {
-    margin-left: 0.8rem;
-    margin-top: 0.5rem;
+    margin-left: 0.9rem !important;
+    margin-top: 0.4rem;
 }
-dl.c > dd > p { margin: 0.25rem 0; }
+dl.c > dd > p { margin: 0.2rem 0; }
+dl.c > dd > :last-child { margin-bottom: 0 !important; }
 
-/* Code blocks: Fira Code, ligatures off so C operators stay literal. */
+/* Returns / Complexity labels: bold, regular case, slightly smaller. */
+dl.c > dd > p > strong:first-child {
+    font-size: 0.94em;
+    font-weight: 650;
+    color: var(--color-foreground-primary);
+    margin-right: 0.15em;
+}
+
+/* Code blocks: same background as signature cards. */
+body .content div.highlight,
+body .content div.highlight pre {
+    background: var(--color-code-background);
+}
 .highlight pre {
-    font-family: "Fira Code", var(--font-stack--monospace);
-    font-variant-ligatures: none;
-    font-feature-settings: "liga" 0, "calt" 0;
     font-size: 0.82rem;
+    line-height: 1.6;
     border-radius: 6px;
     padding: 0.8rem 1rem;
 }
@@ -79,10 +111,11 @@ table.docutils th {
 }
 
 /* Sidebar. */
-.sidebar-logo { max-width: 84%; }
+.sidebar-logo { max-width: 60%; }
 .sidebar-tree .caption {
-    font-family: var(--font-stack--monospace);
-    letter-spacing: 0.04em;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
 }
 
 /* Right-hand table of contents: plain identifiers. */

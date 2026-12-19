@@ -45,6 +45,6 @@ Utilities
 .. c:function:: void qds_reverse(void *buf, size_t len, size_t sz)
 
    Reverse the order of ``len`` elements of ``sz`` bytes each in ``buf``.
-   ``len <= 1`` and ``sz == 0`` do nothing; ``buf`` may then be ``NULL``.
+   ``len <= 1`` and ``sz == 0`` do nothing, and ``buf`` may then be ``NULL``.
 
    **Complexity:** O(len * sz).
