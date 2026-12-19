@@ -45,6 +45,7 @@ consistent API.
 | [queue](https://unsigend.github.io/qds/api/queue.html) | `<qds/queue.h>` | FIFO adapter over deque |
 | [list](https://unsigend.github.io/qds/api/list.html) | `<qds/list.h>` | Doubly linked list (owns its elements) |
 | [slist](https://unsigend.github.io/qds/api/slist.html) | `<qds/slist.h>` | Singly linked list (owns its elements) |
+| [string](https://unsigend.github.io/qds/api/string.html) | `<qds/string.h>` | Binary-safe dynamic string (sds-style) |
 
 ## Build
 

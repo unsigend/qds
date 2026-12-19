@@ -26,6 +26,7 @@
 #include <qds/queue.h>
 #include <qds/slist.h>
 #include <qds/stack.h>
+#include <qds/string.h>
 #include <qds/vector.h>
 
 #endif /* QDS_H */

@@ -13,6 +13,7 @@ HDR_PATTERNS = (
     re.compile(r"^\s*#\s*define\s+(qds_\w+)", re.M),                 # macros
     re.compile(r"\bstruct\s+(qds_\w+)\s*\{"),                         # structs
     re.compile(r"\bQDS_API\b[^;{]*?\b(qds_\w+)\s*[(;\[]", re.S),       # funcs/vars
+    re.compile(r"\btypedef\b[^;{]*?\b(qds_\w+)\s*;"),                # typedefs
 )
 
 # Documented symbols: name in a C domain directive.

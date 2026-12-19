@@ -19,6 +19,7 @@ Version |release| · `Source on GitHub <https://github.com/unsigend/qds>`_
    api/queue
    api/list
    api/slist
+   api/string
 
 Features
 --------
@@ -62,6 +63,9 @@ Modules
    * - :doc:`slist <api/slist>`
      - ``<qds/slist.h>``
      - Singly linked list (owns its elements)
+   * - :doc:`string <api/string>`
+     - ``<qds/string.h>``
+     - Binary-safe dynamic string (sds-style)
 
 Build
 -----
